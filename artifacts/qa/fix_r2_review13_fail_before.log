@@ -1,0 +1,364 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+___________ test_review13_p1_01_str_subclass_identifiers_normalized ____________
+
+    def test_review13_p1_01_str_subclass_identifiers_normalized():
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.lineage[0] = b.lineage[0].model_copy(
+            update={"source_node_id": _CaseInsensitiveStr("A.EPS")}
+        )
+        # Plain "A.EPS" does not bind to a.eps: INDETERMINATE, never CLEAN.
+>       assert core_audit(b).decisions[0].status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2121: AssertionError
+_______________ test_review13_p1_02_witness_path_type_validated ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p1_02_witness_pa0')
+
+    def test_review13_p1_02_witness_path_type_validated(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        report = build_report(core_audit(build_preset("AF-A")), {}, {})
+        report["decisions"][0]["violations"][0]["witness_path"] = "node"
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x76772b904a40>(['report', '/tmp/pytest-of-root/pytest-30/test_review13_p1_02_witness_pa0/r.json'])
+
+tests/unit/test_fix_r2.py:2143: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-aef79e13017a
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:05:21Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D-AAPL-2025-02-13 — LEAK
+
+- Visible records at cutoff: 1
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `eps_ttm` — effective availability is not before the decision time
+  - Witness: `n → o → d → e`
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `pe_ttm` — effective availability is not before the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+________________ test_review13_p2_01_decision_status_reconciled ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p2_01_decision_s0')
+
+    def test_review13_p2_01_decision_status_reconciled(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        report = build_report(core_audit(build_preset("AF-A")), {}, {})
+        report["decisions"][0]["status"] = "CLEAN"
+        report["status"] = "CLEAN"
+        report["summary"] = {"LEAK": 0, "CLEAN": 1, "INDETERMINATE": 0,
+                             "REPLAY_ONLY": 0}
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x76772b904a40>(['report', '/tmp/pytest-of-root/pytest-30/test_review13_p2_01_decision_s0/r.json'])
+
+tests/unit/test_fix_r2.py:2160: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-2f8a30438d4f
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:05:21Z (UTC)
+- Overall status: **CLEAN**
+
+## Summary
+
+- LEAK: 0
+- CLEAN: 1
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D-AAPL-2025-02-13 — CLEAN
+
+- Visible records at cutoff: 1
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `eps_ttm` — effective availability is not before the decision time
+  - Witness: `eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `pe_ttm` — effective availability is not before the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+______________ test_review13_p2_02_report_numeric_and_limitations ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p2_02_report_num0')
+
+    def test_review13_p2_02_report_numeric_and_limitations(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        q = tmp_path / "r.json"
+        report = build_report(core_audit(build_preset("AF-A")), {}, {})
+        report["decisions"][0]["visible_record_count"] = "1\n\n### D2 — CLEAN"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x76772b904a40>(['report', '/tmp/pytest-of-root/pytest-30/test_review13_p2_02_report_num0/r.json'])
+
+tests/unit/test_fix_r2.py:2181: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-1d9b53f5d00c
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:05:21Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D-AAPL-2025-02-13 — LEAK
+
+- Visible records at cutoff: 1
+
+### D2 — CLEAN
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `eps_ttm` — effective availability is not before the decision time
+  - Witness: `eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `pe_ttm` — effective availability is not before the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+____________________ test_review13_p3_01_report_field_types ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p3_01_report_fie0')
+
+    def test_review13_p3_01_report_field_types(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        q = tmp_path / "r.json"
+        for mutate in (
+            lambda r: r["decisions"][0]["violations"][0].update(witness_path=7),
+            lambda r: r["decisions"][0].update(status=["LEAK"]),
+            lambda r: r.pop("limitations"),
+        ):
+            report = build_report(core_audit(build_preset("AF-A")), {}, {})
+            mutate(report)
+            q.write_text(json.dumps(report), encoding="utf-8")
+>           assert main(["report", str(q)]) == 2
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2204: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/cli.py:279: in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+src/asoffence/cli.py:164: in cmd_report
+    print(report_to_markdown(report))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+report = {'schema': 'asoffence.report/1', 'run_id': 'run-626d1e25abf0', 'generated_at': '2026-12-12T15:05:21Z', 'program_version': '1.0.0', ...}
+
+    def report_to_markdown(report: dict) -> str:
+        lines: list[str] = []
+        lines.append(f"# AsOfFence Audit Report — {_md(report['run_id'])}")
+        lines.append("")
+        lines.append(f"- Schema: `{_md(report['schema'])}`")
+        lines.append(f"- Program version: {_md(report['program_version'])}")
+        lines.append(f"- Generated at: {_md(report['generated_at'])} (UTC)")
+        lines.append(f"- Overall status: **{_md(report['status'])}**")
+        lines.append("")
+        lines.append("## Summary")
+        lines.append("")
+        for key in ("LEAK", "CLEAN", "INDETERMINATE", "REPLAY_ONLY"):
+            lines.append(f"- {key}: {report['summary'].get(key, 0)}")
+        lines.append("")
+        lines.append("## Input hashes (SHA-256)")
+        lines.append("")
+        for name, digest in sorted(report["input_hashes"].items()):
+            lines.append(f"- `{_md(name)}`: `{_md(digest)}`")
+        lines.append("")
+        lines.append("## Decisions")
+        lines.append("")
+        for dec in report["decisions"]:
+            lines.append(f"### {_md(dec['decision_id'])} — {_md(dec['status'])}")
+            lines.append("")
+            lines.append(f"- Visible records at cutoff: {dec['visible_record_count']}")
+            for reason in dec["reasons"]:
+                lines.append(f"- Reason: `{_md(reason)}`")
+            for v in dec["violations"]:
+                lines.append(
+                    f"- **{_md(v['violation_class'])}** record `{_md(v['record_id'])}` "
+                    f"feature `{_md(v['feature_id'])}` — {_md(v['detail'])}"
+                )
+                if v["witness_path"]:
+>                   witness = " → ".join(_md(step) for step in v["witness_path"])
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   TypeError: 'int' object is not iterable
+
+src/asoffence/io/report_writer.py:162: TypeError
+________________ test_review13_p3_02_features_json_root_object _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p3_02_features_j0')
+
+    def test_review13_p3_02_features_json_root_object(tmp_path):
+        from asoffence.cli import main
+    
+        q = tmp_path / "features.json"
+        q.write_text("[]", encoding="utf-8")
+>       code = main([
+            "validate",
+            "--facts", "examples/AF-F/facts.csv",
+            "--decisions", "examples/AF-F/decisions.csv",
+            "--features", str(q),
+        ])
+
+tests/unit/test_fix_r2.py:2212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/cli.py:279: in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+src/asoffence/cli.py:74: in cmd_validate
+    bundle = load_bundle(
+src/asoffence/io/loaders.py:61: in load_bundle
+    manifest=read_features_json(features_path),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '/tmp/pytest-of-root/pytest-30/test_review13_p3_02_features_j0/features.json'
+
+    def read_features_json(path: str | Path) -> FeatureManifest:
+        resolved = checked_path(path)
+        try:
+            data = json.loads(
+                resolved.read_text(encoding="utf-8"),
+                object_pairs_hook=no_duplicate_keys,
+            )
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{resolved}: invalid JSON: {exc}") from exc
+        except ValueError as exc:
+            raise ValueError(f"{resolved}: {exc}") from exc
+>       return FeatureManifest(**data)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: asoffence.core.models.FeatureManifest() argument after ** must be a mapping, not list
+
+src/asoffence/io/json_reader.py:67: TypeError
+_________________ test_review13_p3_03_filesystem_errors_exit_2 _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p3_03_filesystem0')
+
+    def test_review13_p3_03_filesystem_errors_exit_2(tmp_path):
+        import os
+    
+        from asoffence.cli import main
+    
+        q = tmp_path / "facts.csv"
+        q.write_text("x", encoding="utf-8")
+        os.chmod(q, 0)
+        try:
+            code = main([
+                "validate",
+                "--facts", str(q),
+                "--decisions", "examples/AF-F/decisions.csv",
+                "--features", "examples/AF-F/features.json",
+            ])
+        finally:
+            os.chmod(q, 0o644)
+        if os.geteuid() == 0:
+            # Root ignores permission bits; the directory-as-file case
+            # still exercises the OSError boundary.
+>           code = main(["report", str(tmp_path)])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/cli.py:279: in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+src/asoffence/cli.py:156: in cmd_report
+    report = json.loads(Path(args.report_json).read_text(encoding="utf-8"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-30/test_review13_p3_03_filesystem0')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IsADirectoryError: [Errno 21] Is a directory: '/tmp/pytest-of-root/pytest-30/test_review13_p3_03_filesystem0'
+
+/usr/lib/python3.12/pathlib.py:1015: IsADirectoryError
+----------------------------- Captured stdout call -----------------------------
+warning: no actual lineage supplied: audit can only produce REPLAY_ONLY, never CLEAN
+valid: 0 facts, 1 decisions, 4 features, 0 lineage rows
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review13_p1_01_str_subclass_identifiers_normalized
+FAILED tests/unit/test_fix_r2.py::test_review13_p1_02_witness_path_type_validated
+FAILED tests/unit/test_fix_r2.py::test_review13_p2_01_decision_status_reconciled
+FAILED tests/unit/test_fix_r2.py::test_review13_p2_02_report_numeric_and_limitations
+FAILED tests/unit/test_fix_r2.py::test_review13_p3_01_report_field_types - Ty...
+FAILED tests/unit/test_fix_r2.py::test_review13_p3_02_features_json_root_object
+FAILED tests/unit/test_fix_r2.py::test_review13_p3_03_filesystem_errors_exit_2

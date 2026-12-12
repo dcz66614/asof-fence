@@ -1,0 +1,6492 @@
+[
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-AVAI-00",
+          "decision_time": "2025-02-13T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-13T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-AVAI-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 150.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T21:00:00Z",
+          "event_time": "2024-12-30T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-13T21:01:00Z",
+          "record_id": "F-AAPL-EPS-AVAI-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AVAI-00",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-AVAI-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AVAI-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-AVAI-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AVAI-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-AVAI-00"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-00",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-AAPL-EPS-AVAI-00",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-AVAI-01",
+          "decision_time": "2025-02-14T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-14T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-AVAI-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 151.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T22:00:00Z",
+          "event_time": "2024-12-31T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-14T22:01:00Z",
+          "record_id": "F-MSFT-EPS-AVAI-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AVAI-01",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-AVAI-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AVAI-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-AVAI-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AVAI-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-AVAI-01"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-01",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-MSFT-EPS-AVAI-01",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-AVAI-02",
+          "decision_time": "2025-02-15T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-15T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-15T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-AVAI-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 152.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T23:00:00Z",
+          "event_time": "2025-01-01T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-15T23:01:00Z",
+          "record_id": "F-GOOGL-EPS-AVAI-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AVAI-02",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-AVAI-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AVAI-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-AVAI-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AVAI-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-AVAI-02"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-02",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-AVAI-02",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-AVAI-03",
+          "decision_time": "2025-02-16T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-16T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-16T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-AVAI-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 153.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T00:00:00Z",
+          "event_time": "2025-01-02T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-17T00:01:00Z",
+          "record_id": "F-AMZN-EPS-AVAI-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AVAI-03",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-AVAI-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AVAI-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-AVAI-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AVAI-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-AVAI-03"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-03",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-AMZN-EPS-AVAI-03",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-AVAI-04",
+          "decision_time": "2025-02-17T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-17T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-17T10:01:00Z",
+          "record_id": "F-META-CLOSE-AVAI-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 154.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T01:00:00Z",
+          "event_time": "2025-01-03T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-18T01:01:00Z",
+          "record_id": "F-META-EPS-AVAI-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AVAI-04",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-AVAI-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AVAI-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-AVAI-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AVAI-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-AVAI-04"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-04",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-META-EPS-AVAI-04",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-AVAI-05",
+          "decision_time": "2025-02-18T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-18T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-18T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-AVAI-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 155.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T02:00:00Z",
+          "event_time": "2025-01-04T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-19T02:01:00Z",
+          "record_id": "F-AAPL-EPS-AVAI-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AVAI-05",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-AVAI-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AVAI-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-AVAI-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AVAI-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-AVAI-05"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-05",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-AAPL-EPS-AVAI-05",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-AVAI-06",
+          "decision_time": "2025-02-19T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-19T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-19T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-AVAI-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 156.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T03:00:00Z",
+          "event_time": "2025-01-05T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-20T03:01:00Z",
+          "record_id": "F-MSFT-EPS-AVAI-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AVAI-06",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-AVAI-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AVAI-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-AVAI-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AVAI-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-AVAI-06"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-06",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-MSFT-EPS-AVAI-06",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-AVAI-07",
+          "decision_time": "2025-02-20T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-20T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-20T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-AVAI-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 157.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T04:00:00Z",
+          "event_time": "2025-01-06T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-21T04:01:00Z",
+          "record_id": "F-GOOGL-EPS-AVAI-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AVAI-07",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-AVAI-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AVAI-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-AVAI-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AVAI-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-AVAI-07"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-07",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-AVAI-07",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-AVAI-08",
+          "decision_time": "2025-02-21T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-21T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-21T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-AVAI-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 158.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T05:00:00Z",
+          "event_time": "2025-01-07T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-22T05:01:00Z",
+          "record_id": "F-AMZN-EPS-AVAI-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AVAI-08",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-AVAI-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AVAI-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-AVAI-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AVAI-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-AVAI-08"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-08",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-AMZN-EPS-AVAI-08",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-AVAI-09",
+          "decision_time": "2025-02-22T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-22T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-22T10:01:00Z",
+          "record_id": "F-META-CLOSE-AVAI-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 159.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-23T06:00:00Z",
+          "event_time": "2025-01-08T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-23T06:01:00Z",
+          "record_id": "F-META-EPS-AVAI-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AVAI-09",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-AVAI-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AVAI-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-AVAI-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AVAI-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-AVAI-09"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AVAI-09",
+    "expected_classes": [
+      "AVAILABILITY_AFTER_CUTOFF"
+    ],
+    "expected_record_id": "F-META-EPS-AVAI-09",
+    "expected_status": "LEAK",
+    "kind": "AVAILABILITY_AFTER_CUTOFF"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-FUTU-00",
+          "decision_time": "2025-02-13T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-13T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-FUTU-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 150.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T22:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-13T11:00:00Z",
+          "record_id": "F-AAPL-EPS-FUTU-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-FUTU-00",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-FUTU-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-FUTU-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-FUTU-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-FUTU-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-FUTU-00"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-00",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-AAPL-EPS-FUTU-00",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-FUTU-01",
+          "decision_time": "2025-02-14T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-14T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-FUTU-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 151.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T23:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-14T11:00:00Z",
+          "record_id": "F-MSFT-EPS-FUTU-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-FUTU-01",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-FUTU-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-FUTU-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-FUTU-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-FUTU-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-FUTU-01"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-01",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-MSFT-EPS-FUTU-01",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-FUTU-02",
+          "decision_time": "2025-02-15T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-15T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-15T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-FUTU-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 152.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-16T00:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-15T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-FUTU-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-FUTU-02",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-FUTU-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-FUTU-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-FUTU-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-FUTU-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-FUTU-02"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-02",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-FUTU-02",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-FUTU-03",
+          "decision_time": "2025-02-16T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-16T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-16T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-FUTU-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 153.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-17T01:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-16T11:00:00Z",
+          "record_id": "F-AMZN-EPS-FUTU-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-FUTU-03",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-FUTU-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-FUTU-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-FUTU-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-FUTU-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-FUTU-03"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-03",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-AMZN-EPS-FUTU-03",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-FUTU-04",
+          "decision_time": "2025-02-17T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-17T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-17T10:01:00Z",
+          "record_id": "F-META-CLOSE-FUTU-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 154.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-18T02:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-17T11:00:00Z",
+          "record_id": "F-META-EPS-FUTU-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-FUTU-04",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-FUTU-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-FUTU-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-FUTU-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-FUTU-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-FUTU-04"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-04",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-META-EPS-FUTU-04",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-FUTU-05",
+          "decision_time": "2025-02-18T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-18T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-18T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-FUTU-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 155.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-19T03:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-18T11:00:00Z",
+          "record_id": "F-AAPL-EPS-FUTU-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-FUTU-05",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-FUTU-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-FUTU-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-FUTU-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-FUTU-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-FUTU-05"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-05",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-AAPL-EPS-FUTU-05",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-FUTU-06",
+          "decision_time": "2025-02-19T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-19T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-19T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-FUTU-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 156.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-20T04:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-19T11:00:00Z",
+          "record_id": "F-MSFT-EPS-FUTU-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-FUTU-06",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-FUTU-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-FUTU-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-FUTU-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-FUTU-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-FUTU-06"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-06",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-MSFT-EPS-FUTU-06",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-FUTU-07",
+          "decision_time": "2025-02-20T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-20T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-20T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-FUTU-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 157.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-21T05:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-20T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-FUTU-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-FUTU-07",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-FUTU-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-FUTU-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-FUTU-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-FUTU-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-FUTU-07"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-07",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-FUTU-07",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-FUTU-08",
+          "decision_time": "2025-02-21T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-21T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-21T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-FUTU-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 158.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-22T06:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-21T11:00:00Z",
+          "record_id": "F-AMZN-EPS-FUTU-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-FUTU-08",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-FUTU-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-FUTU-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-FUTU-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-FUTU-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-FUTU-08"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-08",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-AMZN-EPS-FUTU-08",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-FUTU-09",
+          "decision_time": "2025-02-22T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-22T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-22T10:01:00Z",
+          "record_id": "F-META-CLOSE-FUTU-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 159.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-23T07:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-22T11:00:00Z",
+          "record_id": "F-META-EPS-FUTU-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-FUTU-09",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-FUTU-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-FUTU-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-FUTU-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-FUTU-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-FUTU-09"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "FUTU-09",
+    "expected_classes": [
+      "FUTURE_EVENT"
+    ],
+    "expected_record_id": "F-META-EPS-FUTU-09",
+    "expected_status": "LEAK",
+    "kind": "FUTURE_EVENT"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-CROS-00",
+          "decision_time": "2025-02-13T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-13T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-CROS-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 150.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2024-12-30T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-13T11:00:00Z",
+          "record_id": "F-AAPL-EPS-CROS-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CROS-00",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-CROS-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CROS-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-CROS-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CROS-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-CROS-00"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-00",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-AAPL-EPS-CROS-00",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-CROS-01",
+          "decision_time": "2025-02-14T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-14T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-CROS-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 151.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2024-12-31T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-14T11:00:00Z",
+          "record_id": "F-MSFT-EPS-CROS-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CROS-01",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-CROS-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CROS-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-CROS-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CROS-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-CROS-01"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-01",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-MSFT-EPS-CROS-01",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-CROS-02",
+          "decision_time": "2025-02-15T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-15T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-15T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-CROS-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 152.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-01-01T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-15T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-CROS-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CROS-02",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-CROS-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CROS-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-CROS-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CROS-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-CROS-02"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-02",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-CROS-02",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-CROS-03",
+          "decision_time": "2025-02-16T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-16T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-16T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-CROS-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 153.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-01-02T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-16T11:00:00Z",
+          "record_id": "F-AMZN-EPS-CROS-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CROS-03",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-CROS-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CROS-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-CROS-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CROS-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-CROS-03"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-03",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-AMZN-EPS-CROS-03",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-CROS-04",
+          "decision_time": "2025-02-17T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-17T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-17T10:01:00Z",
+          "record_id": "F-META-CLOSE-CROS-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 154.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-01-03T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-17T11:00:00Z",
+          "record_id": "F-META-EPS-CROS-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CROS-04",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-CROS-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CROS-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-CROS-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CROS-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-CROS-04"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-04",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-META-EPS-CROS-04",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-CROS-05",
+          "decision_time": "2025-02-18T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-18T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-18T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-CROS-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 155.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-01-04T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-18T11:00:00Z",
+          "record_id": "F-AAPL-EPS-CROS-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CROS-05",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-CROS-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CROS-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-CROS-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CROS-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-CROS-05"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-05",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-AAPL-EPS-CROS-05",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-CROS-06",
+          "decision_time": "2025-02-19T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-19T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-19T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-CROS-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 156.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-01-05T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-19T11:00:00Z",
+          "record_id": "F-MSFT-EPS-CROS-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CROS-06",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-CROS-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CROS-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-CROS-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CROS-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-CROS-06"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-06",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-MSFT-EPS-CROS-06",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-CROS-07",
+          "decision_time": "2025-02-20T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-20T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-20T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-CROS-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 157.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-01-06T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-20T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-CROS-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CROS-07",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-CROS-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CROS-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-CROS-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CROS-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-CROS-07"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-07",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-CROS-07",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-CROS-08",
+          "decision_time": "2025-02-21T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-21T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-21T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-CROS-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 158.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-01-07T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-21T11:00:00Z",
+          "record_id": "F-AMZN-EPS-CROS-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CROS-08",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-CROS-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CROS-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-CROS-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CROS-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-CROS-08"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-08",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-AMZN-EPS-CROS-08",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-CROS-09",
+          "decision_time": "2025-02-22T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-22T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-22T10:01:00Z",
+          "record_id": "F-META-CLOSE-CROS-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 159.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-01-08T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-22T11:00:00Z",
+          "record_id": "F-META-EPS-CROS-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 9.99
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CROS-09",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-CROS-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CROS-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-CROS-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CROS-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-CROS-09"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CROS-09",
+    "expected_classes": [
+      "CROSS_ENTITY"
+    ],
+    "expected_record_id": "F-META-EPS-CROS-09",
+    "expected_status": "LEAK",
+    "kind": "CROSS_ENTITY"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-LATE-00",
+          "decision_time": "2025-02-13T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-13T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-LATE-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 150.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-14T20:00:00Z",
+          "event_time": "2024-10-16T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-14T20:01:00Z",
+          "record_id": "F-AAPL-EPS-LATE-00-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T23:00:00Z",
+          "event_time": "2024-12-30T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-13T23:01:00Z",
+          "record_id": "F-AAPL-EPS-LATE-00",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-AAPL-EPS-LATE-00-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-LATE-00",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-LATE-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-LATE-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-LATE-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-LATE-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-LATE-00"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-00",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-AAPL-EPS-LATE-00",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-LATE-01",
+          "decision_time": "2025-02-14T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-14T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-LATE-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 151.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-15T20:00:00Z",
+          "event_time": "2024-10-17T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-15T20:01:00Z",
+          "record_id": "F-MSFT-EPS-LATE-01-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T00:00:00Z",
+          "event_time": "2024-12-31T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-15T00:01:00Z",
+          "record_id": "F-MSFT-EPS-LATE-01",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-MSFT-EPS-LATE-01-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-LATE-01",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-LATE-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-LATE-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-LATE-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-LATE-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-LATE-01"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-01",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-MSFT-EPS-LATE-01",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-LATE-02",
+          "decision_time": "2025-02-15T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-15T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-15T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-LATE-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 152.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-16T20:00:00Z",
+          "event_time": "2024-10-18T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-16T20:01:00Z",
+          "record_id": "F-GOOGL-EPS-LATE-02-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T01:00:00Z",
+          "event_time": "2025-01-01T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-16T01:01:00Z",
+          "record_id": "F-GOOGL-EPS-LATE-02",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-GOOGL-EPS-LATE-02-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-LATE-02",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-LATE-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-LATE-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-LATE-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-LATE-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-LATE-02"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-02",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-LATE-02",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-LATE-03",
+          "decision_time": "2025-02-16T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-16T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-16T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-LATE-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 153.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-17T20:00:00Z",
+          "event_time": "2024-10-19T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-17T20:01:00Z",
+          "record_id": "F-AMZN-EPS-LATE-03-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T02:00:00Z",
+          "event_time": "2025-01-02T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-17T02:01:00Z",
+          "record_id": "F-AMZN-EPS-LATE-03",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-AMZN-EPS-LATE-03-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-LATE-03",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-LATE-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-LATE-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-LATE-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-LATE-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-LATE-03"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-03",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-AMZN-EPS-LATE-03",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-LATE-04",
+          "decision_time": "2025-02-17T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-17T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-17T10:01:00Z",
+          "record_id": "F-META-CLOSE-LATE-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 154.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-18T20:00:00Z",
+          "event_time": "2024-10-20T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-18T20:01:00Z",
+          "record_id": "F-META-EPS-LATE-04-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T03:00:00Z",
+          "event_time": "2025-01-03T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-18T03:01:00Z",
+          "record_id": "F-META-EPS-LATE-04",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-META-EPS-LATE-04-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-LATE-04",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-LATE-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-LATE-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-LATE-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-LATE-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-LATE-04"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-04",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-META-EPS-LATE-04",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-LATE-05",
+          "decision_time": "2025-02-18T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-18T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-18T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-LATE-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 155.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-19T20:00:00Z",
+          "event_time": "2024-10-21T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-19T20:01:00Z",
+          "record_id": "F-AAPL-EPS-LATE-05-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T04:00:00Z",
+          "event_time": "2025-01-04T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-19T04:01:00Z",
+          "record_id": "F-AAPL-EPS-LATE-05",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-AAPL-EPS-LATE-05-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-LATE-05",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-LATE-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-LATE-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-LATE-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-LATE-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-LATE-05"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-05",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-AAPL-EPS-LATE-05",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-LATE-06",
+          "decision_time": "2025-02-19T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-19T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-19T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-LATE-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 156.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-20T20:00:00Z",
+          "event_time": "2024-10-22T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-20T20:01:00Z",
+          "record_id": "F-MSFT-EPS-LATE-06-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T05:00:00Z",
+          "event_time": "2025-01-05T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-20T05:01:00Z",
+          "record_id": "F-MSFT-EPS-LATE-06",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-MSFT-EPS-LATE-06-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-LATE-06",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-LATE-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-LATE-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-LATE-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-LATE-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-LATE-06"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-06",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-MSFT-EPS-LATE-06",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-LATE-07",
+          "decision_time": "2025-02-20T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-20T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-20T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-LATE-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 157.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-21T20:00:00Z",
+          "event_time": "2024-10-23T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-21T20:01:00Z",
+          "record_id": "F-GOOGL-EPS-LATE-07-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T06:00:00Z",
+          "event_time": "2025-01-06T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-21T06:01:00Z",
+          "record_id": "F-GOOGL-EPS-LATE-07",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-GOOGL-EPS-LATE-07-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-LATE-07",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-LATE-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-LATE-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-LATE-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-LATE-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-LATE-07"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-07",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-LATE-07",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-LATE-08",
+          "decision_time": "2025-02-21T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-21T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-21T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-LATE-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 158.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-22T20:00:00Z",
+          "event_time": "2024-10-24T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-22T20:01:00Z",
+          "record_id": "F-AMZN-EPS-LATE-08-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T07:00:00Z",
+          "event_time": "2025-01-07T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-22T07:01:00Z",
+          "record_id": "F-AMZN-EPS-LATE-08",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-AMZN-EPS-LATE-08-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-LATE-08",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-LATE-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-LATE-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-LATE-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-LATE-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-LATE-08"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-08",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-AMZN-EPS-LATE-08",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-LATE-09",
+          "decision_time": "2025-02-22T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-22T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-22T10:01:00Z",
+          "record_id": "F-META-CLOSE-LATE-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 159.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-01-23T20:00:00Z",
+          "event_time": "2024-10-25T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-01-23T20:01:00Z",
+          "record_id": "F-META-EPS-LATE-09-v1",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.05
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-23T08:00:00Z",
+          "event_time": "2025-01-08T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-23T08:01:00Z",
+          "record_id": "F-META-EPS-LATE-09",
+          "revision_id": "2",
+          "source_id": "synthetic-sec",
+          "supersedes_id": "F-META-EPS-LATE-09-v1",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-LATE-09",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-LATE-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-LATE-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-LATE-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-LATE-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-LATE-09"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "LATE-09",
+    "expected_classes": [
+      "LATE_REVISION"
+    ],
+    "expected_record_id": "F-META-EPS-LATE-09",
+    "expected_status": "LEAK",
+    "kind": "LATE_REVISION"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-AAPL-AGEN-00",
+          "record_ids": [
+            "F-AAPL-EPS-AGEN-00"
+          ],
+          "requested_at": "2025-02-13T19:58:00Z",
+          "requested_window_end": "2025-02-14T20:00:00Z",
+          "requested_window_start": "2024-01-10T20:00:00Z",
+          "returned_at": "2025-02-13T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-AGEN-00",
+          "decision_time": "2025-02-13T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-13T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-AGEN-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 150.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2024-12-30T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-13T11:00:00Z",
+          "record_id": "F-AAPL-EPS-AGEN-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AGEN-00",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-AGEN-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AGEN-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-AGEN-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AGEN-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-AGEN-00"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-00",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-AAPL-EPS-AGEN-00",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-MSFT-AGEN-01",
+          "record_ids": [
+            "F-MSFT-EPS-AGEN-01"
+          ],
+          "requested_at": "2025-02-14T19:58:00Z",
+          "requested_window_end": "2025-02-15T20:00:00Z",
+          "requested_window_start": "2024-01-11T20:00:00Z",
+          "returned_at": "2025-02-14T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-AGEN-01",
+          "decision_time": "2025-02-14T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-14T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-AGEN-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 151.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2024-12-31T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-14T11:00:00Z",
+          "record_id": "F-MSFT-EPS-AGEN-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AGEN-01",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-AGEN-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AGEN-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-AGEN-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AGEN-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-AGEN-01"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-01",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-MSFT-EPS-AGEN-01",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-GOOGL-AGEN-02",
+          "record_ids": [
+            "F-GOOGL-EPS-AGEN-02"
+          ],
+          "requested_at": "2025-02-15T19:58:00Z",
+          "requested_window_end": "2025-02-16T20:00:00Z",
+          "requested_window_start": "2024-01-12T20:00:00Z",
+          "returned_at": "2025-02-15T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-AGEN-02",
+          "decision_time": "2025-02-15T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-15T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-15T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-AGEN-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 152.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-01-01T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-15T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-AGEN-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AGEN-02",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-AGEN-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AGEN-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-AGEN-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AGEN-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-AGEN-02"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-02",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-AGEN-02",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-AMZN-AGEN-03",
+          "record_ids": [
+            "F-AMZN-EPS-AGEN-03"
+          ],
+          "requested_at": "2025-02-16T19:58:00Z",
+          "requested_window_end": "2025-02-17T20:00:00Z",
+          "requested_window_start": "2024-01-13T20:00:00Z",
+          "returned_at": "2025-02-16T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-AGEN-03",
+          "decision_time": "2025-02-16T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-16T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-16T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-AGEN-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 153.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-01-02T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-16T11:00:00Z",
+          "record_id": "F-AMZN-EPS-AGEN-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AGEN-03",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-AGEN-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AGEN-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-AGEN-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AGEN-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-AGEN-03"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-03",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-AMZN-EPS-AGEN-03",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-META-AGEN-04",
+          "record_ids": [
+            "F-META-EPS-AGEN-04"
+          ],
+          "requested_at": "2025-02-17T19:58:00Z",
+          "requested_window_end": "2025-02-18T20:00:00Z",
+          "requested_window_start": "2024-01-14T20:00:00Z",
+          "returned_at": "2025-02-17T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-AGEN-04",
+          "decision_time": "2025-02-17T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-17T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-17T10:01:00Z",
+          "record_id": "F-META-CLOSE-AGEN-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 154.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-01-03T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-17T11:00:00Z",
+          "record_id": "F-META-EPS-AGEN-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AGEN-04",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-AGEN-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AGEN-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-AGEN-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AGEN-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-AGEN-04"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-04",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-META-EPS-AGEN-04",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-AAPL-AGEN-05",
+          "record_ids": [
+            "F-AAPL-EPS-AGEN-05"
+          ],
+          "requested_at": "2025-02-18T19:58:00Z",
+          "requested_window_end": "2025-02-19T20:00:00Z",
+          "requested_window_start": "2024-01-15T20:00:00Z",
+          "returned_at": "2025-02-18T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-AGEN-05",
+          "decision_time": "2025-02-18T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-18T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-18T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-AGEN-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 155.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-01-04T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-18T11:00:00Z",
+          "record_id": "F-AAPL-EPS-AGEN-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AGEN-05",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-AGEN-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AGEN-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-AGEN-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-AGEN-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-AGEN-05"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-05",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-AAPL-EPS-AGEN-05",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-MSFT-AGEN-06",
+          "record_ids": [
+            "F-MSFT-EPS-AGEN-06"
+          ],
+          "requested_at": "2025-02-19T19:58:00Z",
+          "requested_window_end": "2025-02-20T20:00:00Z",
+          "requested_window_start": "2024-01-16T20:00:00Z",
+          "returned_at": "2025-02-19T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-AGEN-06",
+          "decision_time": "2025-02-19T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-19T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-19T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-AGEN-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 156.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-01-05T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-19T11:00:00Z",
+          "record_id": "F-MSFT-EPS-AGEN-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AGEN-06",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-AGEN-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AGEN-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-AGEN-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-AGEN-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-AGEN-06"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-06",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-MSFT-EPS-AGEN-06",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-GOOGL-AGEN-07",
+          "record_ids": [
+            "F-GOOGL-EPS-AGEN-07"
+          ],
+          "requested_at": "2025-02-20T19:58:00Z",
+          "requested_window_end": "2025-02-21T20:00:00Z",
+          "requested_window_start": "2024-01-17T20:00:00Z",
+          "returned_at": "2025-02-20T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-AGEN-07",
+          "decision_time": "2025-02-20T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-20T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-20T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-AGEN-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 157.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-01-06T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-20T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-AGEN-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AGEN-07",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-AGEN-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AGEN-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-AGEN-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-AGEN-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-AGEN-07"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-07",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-GOOGL-EPS-AGEN-07",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-AMZN-AGEN-08",
+          "record_ids": [
+            "F-AMZN-EPS-AGEN-08"
+          ],
+          "requested_at": "2025-02-21T19:58:00Z",
+          "requested_window_end": "2025-02-22T20:00:00Z",
+          "requested_window_start": "2024-01-18T20:00:00Z",
+          "returned_at": "2025-02-21T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-AGEN-08",
+          "decision_time": "2025-02-21T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-21T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-21T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-AGEN-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 158.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-01-07T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-21T11:00:00Z",
+          "record_id": "F-AMZN-EPS-AGEN-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AGEN-08",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-AGEN-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AGEN-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-AGEN-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-AGEN-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-AGEN-08"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-08",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-AMZN-EPS-AGEN-08",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [
+        {
+          "agent_id": "fundamental_analyst",
+          "decision_id": "D-META-AGEN-09",
+          "record_ids": [
+            "F-META-EPS-AGEN-09"
+          ],
+          "requested_at": "2025-02-22T19:58:00Z",
+          "requested_window_end": "2025-02-23T20:00:00Z",
+          "requested_window_start": "2024-01-19T20:00:00Z",
+          "returned_at": "2025-02-22T19:58:02Z",
+          "source_id": "demo_vendor",
+          "tool_name": "get_fundamentals"
+        }
+      ],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-AGEN-09",
+          "decision_time": "2025-02-22T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-22T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-22T10:01:00Z",
+          "record_id": "F-META-CLOSE-AGEN-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 159.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-01-08T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-22T11:00:00Z",
+          "record_id": "F-META-EPS-AGEN-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AGEN-09",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-AGEN-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AGEN-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-AGEN-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-AGEN-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-AGEN-09"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "AGEN-09",
+    "expected_classes": [
+      "AGENT_WINDOW_MISMATCH"
+    ],
+    "expected_record_id": "F-META-EPS-AGEN-09",
+    "expected_status": "LEAK",
+    "kind": "AGENT_WINDOW_MISMATCH"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-CLEAN-00",
+          "decision_time": "2025-02-13T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2025-02-13T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-13T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-CLEAN-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 150.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-13T10:00:00Z",
+          "event_time": "2024-12-30T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-13T11:00:00Z",
+          "record_id": "F-AAPL-EPS-CLEAN-00",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CLEAN-00",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-CLEAN-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CLEAN-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-CLEAN-00"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CLEAN-00",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-CLEAN-00"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-00",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-CLEAN-01",
+          "decision_time": "2025-02-14T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2025-02-14T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-14T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-CLEAN-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 151.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-14T10:00:00Z",
+          "event_time": "2024-12-31T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-14T11:00:00Z",
+          "record_id": "F-MSFT-EPS-CLEAN-01",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CLEAN-01",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-CLEAN-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CLEAN-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-CLEAN-01"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CLEAN-01",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-CLEAN-01"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-01",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-CLEAN-02",
+          "decision_time": "2025-02-15T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-02-15T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-15T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-CLEAN-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 152.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-15T10:00:00Z",
+          "event_time": "2025-01-01T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-15T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-CLEAN-02",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CLEAN-02",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-CLEAN-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CLEAN-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-CLEAN-02"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CLEAN-02",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-CLEAN-02"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-02",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-CLEAN-03",
+          "decision_time": "2025-02-16T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-02-16T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-16T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-CLEAN-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 153.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-16T10:00:00Z",
+          "event_time": "2025-01-02T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-16T11:00:00Z",
+          "record_id": "F-AMZN-EPS-CLEAN-03",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CLEAN-03",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-CLEAN-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CLEAN-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-CLEAN-03"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CLEAN-03",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-CLEAN-03"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-03",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-CLEAN-04",
+          "decision_time": "2025-02-17T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-02-17T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-17T10:01:00Z",
+          "record_id": "F-META-CLOSE-CLEAN-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 154.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-17T10:00:00Z",
+          "event_time": "2025-01-03T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-17T11:00:00Z",
+          "record_id": "F-META-EPS-CLEAN-04",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CLEAN-04",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-CLEAN-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CLEAN-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-CLEAN-04"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CLEAN-04",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-CLEAN-04"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-04",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AAPL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AAPL-CLEAN-05",
+          "decision_time": "2025-02-18T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-02-18T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-18T10:01:00Z",
+          "record_id": "F-AAPL-CLOSE-CLEAN-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 155.0
+        },
+        {
+          "asset_id": "AAPL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-18T10:00:00Z",
+          "event_time": "2025-01-04T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-18T11:00:00Z",
+          "record_id": "F-AAPL-EPS-CLEAN-05",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CLEAN-05",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AAPL-EPS-CLEAN-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CLEAN-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-EPS-CLEAN-05"
+        },
+        {
+          "consumer_asset_id": "AAPL",
+          "decision_id": "D-AAPL-CLEAN-05",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AAPL-CLOSE-CLEAN-05"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-05",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "MSFT",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-MSFT-CLEAN-06",
+          "decision_time": "2025-02-19T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-02-19T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-19T10:01:00Z",
+          "record_id": "F-MSFT-CLOSE-CLEAN-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 156.0
+        },
+        {
+          "asset_id": "MSFT",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-19T10:00:00Z",
+          "event_time": "2025-01-05T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-19T11:00:00Z",
+          "record_id": "F-MSFT-EPS-CLEAN-06",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CLEAN-06",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-MSFT-EPS-CLEAN-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CLEAN-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-EPS-CLEAN-06"
+        },
+        {
+          "consumer_asset_id": "MSFT",
+          "decision_id": "D-MSFT-CLEAN-06",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-MSFT-CLOSE-CLEAN-06"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-06",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "GOOGL",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-GOOGL-CLEAN-07",
+          "decision_time": "2025-02-20T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-02-20T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-20T10:01:00Z",
+          "record_id": "F-GOOGL-CLOSE-CLEAN-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 157.0
+        },
+        {
+          "asset_id": "GOOGL",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-20T10:00:00Z",
+          "event_time": "2025-01-06T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-20T11:00:00Z",
+          "record_id": "F-GOOGL-EPS-CLEAN-07",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CLEAN-07",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-GOOGL-EPS-CLEAN-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CLEAN-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-EPS-CLEAN-07"
+        },
+        {
+          "consumer_asset_id": "GOOGL",
+          "decision_id": "D-GOOGL-CLEAN-07",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-GOOGL-CLOSE-CLEAN-07"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-07",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "AMZN",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-AMZN-CLEAN-08",
+          "decision_time": "2025-02-21T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-02-21T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-21T10:01:00Z",
+          "record_id": "F-AMZN-CLOSE-CLEAN-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 158.0
+        },
+        {
+          "asset_id": "AMZN",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-21T10:00:00Z",
+          "event_time": "2025-01-07T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-21T11:00:00Z",
+          "record_id": "F-AMZN-EPS-CLEAN-08",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CLEAN-08",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-AMZN-EPS-CLEAN-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CLEAN-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-EPS-CLEAN-08"
+        },
+        {
+          "consumer_asset_id": "AMZN",
+          "decision_id": "D-AMZN-CLEAN-08",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-AMZN-CLOSE-CLEAN-08"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-08",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  },
+  {
+    "bundle": {
+      "agent_accesses": [],
+      "decisions": [
+        {
+          "asset_id": "META",
+          "cutoff_policy": "strict_before",
+          "decision_id": "D-META-CLEAN-09",
+          "decision_time": "2025-02-22T20:00:00Z",
+          "visibility_mode": "PUBLIC"
+        }
+      ],
+      "facts": [
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-02-22T11:00:00Z",
+          "field": "close",
+          "ingested_at": "2025-02-22T10:01:00Z",
+          "record_id": "F-META-CLOSE-CLEAN-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 159.0
+        },
+        {
+          "asset_id": "META",
+          "availability_basis": "EXACT",
+          "available_at": "2025-02-22T10:00:00Z",
+          "event_time": "2025-01-08T20:00:00Z",
+          "field": "eps",
+          "ingested_at": "2025-02-22T11:00:00Z",
+          "record_id": "F-META-EPS-CLEAN-09",
+          "revision_id": "1",
+          "source_id": "synthetic-sec",
+          "value": 1.2
+        }
+      ],
+      "lineage": [
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CLEAN-09",
+          "dependency_role": "fundamental_input",
+          "feature_id": "eps_ttm",
+          "source_record_id": "F-META-EPS-CLEAN-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CLEAN-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-EPS-CLEAN-09"
+        },
+        {
+          "consumer_asset_id": "META",
+          "decision_id": "D-META-CLEAN-09",
+          "dependency_role": "transitive_input",
+          "feature_id": "pe_ttm",
+          "source_record_id": "F-META-CLOSE-CLEAN-09"
+        }
+      ],
+      "manifest": {
+        "nodes": [
+          {
+            "feature_id": "fundamentals.eps",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "market.close",
+            "kind": "source",
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "eps_ttm",
+            "kind": "feature",
+            "op": "latest",
+            "parents": [
+              "fundamentals.eps"
+            ],
+            "scope": "same_asset"
+          },
+          {
+            "feature_id": "pe_ttm",
+            "kind": "feature",
+            "op": "ratio",
+            "parents": [
+              "market.close",
+              "eps_ttm"
+            ],
+            "scope": "same_asset"
+          }
+        ],
+        "schema": "asoffence.features/1"
+      }
+    },
+    "case_id": "CLEAN-09",
+    "expected_classes": [],
+    "expected_record_id": null,
+    "expected_status": "CLEAN",
+    "kind": "CLEAN"
+  }
+]

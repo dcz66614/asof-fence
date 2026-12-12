@@ -1,0 +1,170 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_review11_p1_01_dict_manifest_nodes_rebuilt ________________
+
+    def test_review11_p1_01_dict_manifest_nodes_rebuilt():
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.facts[0].asset_id = "MSFT"
+        node = b.manifest.nodes[1].model_copy(update={"scope": "invalid"})
+        y = b.model_copy(
+            update={"manifest": {"nodes": [b.manifest.nodes[0], node]}}
+        )
+        import pytest
+    
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1921: Failed
+_________________ test_review11_p1_02_empty_audit_never_clean __________________
+
+    def test_review11_p1_02_empty_audit_never_clean():
+        import pytest
+    
+        from asoffence.core.models import Bundle as B
+        from asoffence.io.report_writer import build_report
+    
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1931: Failed
+_______________ test_review11_p2_01_markdown_escapes_identifiers _______________
+
+    def test_review11_p2_01_markdown_escapes_identifiers():
+        from asoffence.io.report_writer import build_report, report_to_markdown
+    
+        rid = "EA`\n\n### D2 — CLEAN\n\n`B"
+        raw = _raw_bundle_dict("2025-02-13T21:00:00Z")
+        raw["facts"][0]["record_id"] = rid
+        raw["lineage"][0]["source_record_id"] = rid
+        result = core_audit(Bundle(**raw))
+        md = report_to_markdown(build_report(result, {}, {}))
+        headings = [ln for ln in md.splitlines() if ln.startswith("### ")]
+>       assert headings == ["### D1 — LEAK"]
+E       AssertionError: assert ['### D1 — LE...# D2 — CLEAN'] == ['### D1 — LEAK']
+E         
+E         Left contains 2 more items, first extra item: '### D2 — CLEAN'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:1952: AssertionError
+____________________ test_review11_p2_02_iterators_rejected ____________________
+
+    def test_review11_p2_02_iterators_rejected():
+        import pytest
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        x = b.model_copy(deep=True)
+        x.manifest.nodes[1] = x.manifest.nodes[1].model_copy(
+            update={"parents": iter(["a.eps"])}
+        )
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1963: Failed
+_____________ test_review11_p3_01_wrong_model_element_value_error ______________
+
+    def test_review11_p3_01_wrong_model_element_value_error():
+        import pytest
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        x = b.model_copy(update={"lineage": [b.decisions[0]]})
+        with pytest.raises(ValueError):
+>           core_audit(x)
+
+tests/unit/test_fix_r2.py:1987: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/replay.py:240: in audit_bundle
+    bundle = _revalidate(bundle)
+             ^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:209: in _revalidate
+    "lineage": _normalize(bundle.lineage, LineageRow, _lineage_types_ok),
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:160: in _normalize
+    else _rebuild(item, model)
+         ^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:76: in _rebuild
+    return model.model_validate(_base_input(item, model))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:69: in _base_input
+    return {name: getattr(item, name) for name in model.model_fields}
+                  ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Decision(decision_id='D1', asset_id='AAPL', decision_time=datetime.datetime(2025, 2, 13, 20, 0, tzinfo=datetime.timezo...sibility_mode=<VisibilityMode.PUBLIC: 'PUBLIC'>, cutoff_policy=<CutoffPolicy.INCLUSIVE: 'inclusive'>, universe_id=None)
+item = 'feature_id'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Decision' object has no attribute 'feature_id'
+
+.venv/lib/python3.12/site-packages/pydantic/main.py:1110: AttributeError
+_______________ test_review11_p3_02_cli_report_invalid_structure _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-17/test_review11_p3_02_cli_report0')
+
+    def test_review11_p3_02_cli_report_invalid_structure(tmp_path):
+        from asoffence.cli import main
+    
+        q = tmp_path / "report.json"
+        q.write_text("{}", encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:1995: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/cli.py:204: in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+src/asoffence/cli.py:160: in cmd_report
+    print(report_to_markdown(report))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+report = {}
+
+    def report_to_markdown(report: dict) -> str:
+        lines: list[str] = []
+>       lines.append(f"# AsOfFence Audit Report — {report['run_id']}")
+                                                   ^^^^^^^^^^^^^^^^
+E       KeyError: 'run_id'
+
+src/asoffence/io/report_writer.py:111: KeyError
+=============================== warnings summary ===============================
+tests/unit/test_fix_r2.py::test_review11_p1_01_dict_manifest_nodes_rebuilt
+  /home/hatch/workspace/p045-establishment/P045-asof-fence/.venv/lib/python3.12/site-packages/pydantic/main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='scope', input_value='invalid', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review11_p1_01_dict_manifest_nodes_rebuilt
+FAILED tests/unit/test_fix_r2.py::test_review11_p1_02_empty_audit_never_clean
+FAILED tests/unit/test_fix_r2.py::test_review11_p2_01_markdown_escapes_identifiers
+FAILED tests/unit/test_fix_r2.py::test_review11_p2_02_iterators_rejected - Fa...
+FAILED tests/unit/test_fix_r2.py::test_review11_p3_01_wrong_model_element_value_error
+FAILED tests/unit/test_fix_r2.py::test_review11_p3_02_cli_report_invalid_structure

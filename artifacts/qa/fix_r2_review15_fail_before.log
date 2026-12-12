@@ -1,0 +1,259 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________ test_review15_p1_01_oracle_str_override_normalized ______________
+
+    def test_review15_p1_01_oracle_str_override_normalized():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = _SelfStr("A.EPS")
+>       assert oracle_audit(raw)["decisions"][0]["status"] == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2342: AssertionError
+___________ test_review15_p1_02_core_str_override_preserves_spelling ___________
+
+    def test_review15_p1_02_core_str_override_preserves_spelling():
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.lineage[0] = b.lineage[0].model_copy(
+            update={"source_node_id": _LowerStr("A.EPS")}
+        )
+>       assert core_audit(b).decisions[0].status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2350: AssertionError
+_________________ test_review15_p1_03_report_witness_endpoints _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-38/test_review15_p1_03_report_wit0')
+
+    def test_review15_p1_03_report_witness_endpoints(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.io.report_writer import build_report
+    
+        report = build_report(
+            core_audit(Bundle(**_raw_bundle_dict("2025-02-13T21:00:00Z"))), {}, {}
+        )
+        report["decisions"][0]["violations"][0]["witness_path"] = ["wrong", "other"]
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x744845e91bc0>(['report', '/tmp/pytest-of-root/pytest-38/test_review15_p1_03_report_wit0/r.json'])
+
+tests/unit/test_fix_r2.py:2367: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-81522cb1e474
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:15:36Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D1 — LEAK
+
+- Visible records at cutoff: 0
+- **AVAILABILITY_AFTER_CUTOFF** record `EA` feature `f` — effective availability is not before the decision time
+  - Witness: `wrong → other`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+___________ test_review15_p2_02_agent_incomplete_reason_independent ____________
+
+    def test_review15_p2_02_agent_incomplete_reason_independent():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["agent_accesses"] = [{
+            "decision_id": "D1", "agent_id": "a", "tool_name": "t",
+            "source_id": "s",
+            "requested_at": "2025-02-13T19:00:00Z",
+            "returned_at": "2025-02-13T19:00:00Z",
+            "requested_window_end": "2025-02-13T21:00:00Z",
+            "record_ids": [],
+        }]
+        result = core_audit(Bundle(**raw))
+        assert result.decisions[0].status == "LEAK"
+>       assert "LINEAGE_INCOMPLETE:a" in result.decisions[0].reasons
+E       AssertionError: assert 'LINEAGE_INCOMPLETE:a' in []
+E        +  where [] = DecisionResult(decision_id='D1', status='LEAK', findings=[Finding(violation_class='AGENT_WINDOW_MISMATCH', record_id=N...eature_id=None, witness_path=[], detail='agent access crosses the decision time')], reasons=[], visible_record_count=1).reasons
+
+tests/unit/test_fix_r2.py:2387: AssertionError
+_________________ test_review15_p2_01_ui_stale_result_cleared __________________
+
+    def test_review15_p2_01_ui_stale_result_cleared():
+        from streamlit.testing.v1 import AppTest
+    
+>       app = AppTest.from_file("src/asoffence/ui/app.py")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'streamlit.testing.v1.app_test.AppTest'>
+script_path = PosixPath('src/asoffence/ui/app.py'), default_timeout = 3
+
+    @classmethod
+    def from_file(
+        cls, script_path: str | Path, *, default_timeout: float = 3
+    ) -> AppTest:
+        """
+        Create an ``AppTest`` for an app entrypoint defined in a file.
+    
+        This option is most convenient for CI workflows and testing of
+        published apps. The script must be executable on its own and so must
+        contain all necessary imports. For a multipage app, pass the main
+        script that you would supply to ``streamlit run``. To test a
+        file-based child page, initialize from the main script and use
+        ``AppTest.switch_page()``.
+    
+        Parameters
+        ----------
+        script_path: str | Path
+            Path to the app's entrypoint script. An absolute path is used as
+            given. A relative path is resolved against the Python file that
+            calls ``AppTest.from_file()``.
+    
+        default_timeout: float
+            Default time in seconds before a script run is timed out. Can be
+            overridden for individual ``.run()`` calls.
+    
+        Returns
+        -------
+        AppTest
+            A simulated Streamlit app for testing. The simulated app can be
+            executed via ``.run()``.
+    
+        Raises
+        ------
+        FileNotFoundError
+            If ``script_path`` does not point to an existing file.
+    
+        Examples
+        --------
+        Initialize a multipage app from its entrypoint, then switch to a page:
+    
+        >>> at = AppTest.from_file("app.py").run()
+        >>> at.switch_page("pages/settings.py").run()
+        """
+        script_path = Path(script_path)
+        if script_path.is_absolute():
+            path = script_path
+        else:
+            stack = traceback.StackSummary.extract(traceback.walk_stack(None))
+            caller_file = Path(stack[1].filename)
+            path = caller_file.parent / script_path
+    
+        if not path.is_file():
+>           raise FileNotFoundError(
+                f"AppTest script not found at {path.resolve()}. Relative paths are "
+                "resolved against the file that calls AppTest.from_file()."
+            )
+E           FileNotFoundError: AppTest script not found at /home/hatch/workspace/p045-establishment/P045-asof-fence/tests/unit/src/asoffence/ui/app.py. Relative paths are resolved against the file that calls AppTest.from_file().
+
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/app_test.py:624: FileNotFoundError
+__________________ test_review15_p2_03_ui_audit_error_handled __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74484598ed20>
+
+    def test_review15_p2_03_ui_audit_error_handled(monkeypatch):
+        from streamlit.testing.v1 import AppTest
+    
+        import asoffence.ui.app as ui_app
+    
+        def broken_preset(name):
+            raise ValueError("bundle validation failed: synthetic")
+    
+        monkeypatch.setattr(ui_app, "build_preset", broken_preset)
+>       app = AppTest.from_file("src/asoffence/ui/app.py")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'streamlit.testing.v1.app_test.AppTest'>
+script_path = PosixPath('src/asoffence/ui/app.py'), default_timeout = 3
+
+    @classmethod
+    def from_file(
+        cls, script_path: str | Path, *, default_timeout: float = 3
+    ) -> AppTest:
+        """
+        Create an ``AppTest`` for an app entrypoint defined in a file.
+    
+        This option is most convenient for CI workflows and testing of
+        published apps. The script must be executable on its own and so must
+        contain all necessary imports. For a multipage app, pass the main
+        script that you would supply to ``streamlit run``. To test a
+        file-based child page, initialize from the main script and use
+        ``AppTest.switch_page()``.
+    
+        Parameters
+        ----------
+        script_path: str | Path
+            Path to the app's entrypoint script. An absolute path is used as
+            given. A relative path is resolved against the Python file that
+            calls ``AppTest.from_file()``.
+    
+        default_timeout: float
+            Default time in seconds before a script run is timed out. Can be
+            overridden for individual ``.run()`` calls.
+    
+        Returns
+        -------
+        AppTest
+            A simulated Streamlit app for testing. The simulated app can be
+            executed via ``.run()``.
+    
+        Raises
+        ------
+        FileNotFoundError
+            If ``script_path`` does not point to an existing file.
+    
+        Examples
+        --------
+        Initialize a multipage app from its entrypoint, then switch to a page:
+    
+        >>> at = AppTest.from_file("app.py").run()
+        >>> at.switch_page("pages/settings.py").run()
+        """
+        script_path = Path(script_path)
+        if script_path.is_absolute():
+            path = script_path
+        else:
+            stack = traceback.StackSummary.extract(traceback.walk_stack(None))
+            caller_file = Path(stack[1].filename)
+            path = caller_file.parent / script_path
+    
+        if not path.is_file():
+>           raise FileNotFoundError(
+                f"AppTest script not found at {path.resolve()}. Relative paths are "
+                "resolved against the file that calls AppTest.from_file()."
+            )
+E           FileNotFoundError: AppTest script not found at /home/hatch/workspace/p045-establishment/P045-asof-fence/tests/unit/src/asoffence/ui/app.py. Relative paths are resolved against the file that calls AppTest.from_file().
+
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/app_test.py:624: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review15_p1_01_oracle_str_override_normalized
+FAILED tests/unit/test_fix_r2.py::test_review15_p1_02_core_str_override_preserves_spelling
+FAILED tests/unit/test_fix_r2.py::test_review15_p1_03_report_witness_endpoints
+FAILED tests/unit/test_fix_r2.py::test_review15_p2_02_agent_incomplete_reason_independent
+FAILED tests/unit/test_fix_r2.py::test_review15_p2_01_ui_stale_result_cleared
+FAILED tests/unit/test_fix_r2.py::test_review15_p2_03_ui_audit_error_handled

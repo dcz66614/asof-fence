@@ -1,0 +1,174 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_review17_p1_01_replay_selector_normalized ________________
+
+    def test_review17_p1_01_replay_selector_normalized():
+        from asoffence.core.replay import replay_decision
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["decisions"].append(dict(raw["decisions"][0], decision_id="D2"))
+        raw["lineage"][0].update(decision_id="D2", source_node_id="invalid")
+        b = Bundle(**raw)
+        assert [d.status for d in core_audit(b).decisions] == [
+            "REPLAY_ONLY",
+            "INDETERMINATE",
+        ]
+        result = replay_decision(b, _AlwaysEqualStr("D2"))
+        assert result.decision_id == "D2"
+>       assert result.status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2523: AssertionError
+_________________ test_review17_p1_02_unresolved_witness_shape _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-6/test_review17_p1_02_unresolved0')
+
+    def test_review17_p1_02_unresolved_witness_shape(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.io.report_writer import build_report
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = "invalid"
+        report = build_report(core_audit(Bundle(**raw)), {}, {})
+        violation = report["decisions"][0]["violations"][-1]
+        assert violation["violation_class"] == "LINEAGE_SOURCE_UNRESOLVED"
+        assert violation["witness_path"] == ["f", "EA"]
+        violation["witness_path"].insert(1, "a.eps")
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x7281b926d8a0>(['report', '/tmp/pytest-of-root/pytest-6/test_review17_p1_02_unresolved0/r.json'])
+
+tests/unit/test_fix_r2.py:2541: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-d89cade7c779
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:31:44Z (UTC)
+- Overall status: **INDETERMINATE**
+
+## Summary
+
+- LEAK: 0
+- CLEAN: 0
+- INDETERMINATE: 1
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D1 — INDETERMINATE
+
+- Visible records at cutoff: 1
+- Reason: `MISSING_LINEAGE:f:a.eps`
+- Reason: `LINEAGE_SOURCE_UNRESOLVED:EA`
+- **MISSING_LINEAGE** record `None` feature `f` — feature dependency branch 'a.eps' has no lineage source record for this decision
+  - Witness: `f`
+- **LINEAGE_SOURCE_UNRESOLVED** record `EA` feature `f` — source_node_id 'invalid' does not exist in the feature manifest
+  - Witness: `f → a.eps → EA`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+______________ test_review17_p2_01_ui_upload_oserror_clears_state ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7281a90dd100>
+
+    def test_review17_p2_01_ui_upload_oserror_clears_state(monkeypatch):
+        from unittest.mock import patch
+    
+        from streamlit.testing.v1 import AppTest
+    
+        app = AppTest.from_file(str(REPO_ROOT / "src" / "asoffence" / "ui" / "app.py"))
+        app.run()
+        app.selectbox[1].set_value("AF-F").run()
+        app.button[0].click().run()
+        assert "result" in app.session_state
+    
+        class _Upload:
+            def __init__(self, name, data):
+                self.name = name
+                self._data = data
+    
+            def getvalue(self):
+                return self._data
+    
+        uploads = {
+            "facts": _Upload("facts.csv", b"x"),
+            "decisions": _Upload("decisions.csv", b"x"),
+            "features": _Upload("features.json", b"{}"),
+            "lineage (optional)": None,
+            "agent accesses (optional)": None,
+        }
+    
+        def fake_uploader(label, **kwargs):
+            return uploads.get(label)
+    
+        app.selectbox[0].set_value("Upload")
+        with patch("streamlit.file_uploader", fake_uploader):
+            with patch(
+                "tempfile.NamedTemporaryFile", side_effect=OSError("disk full")
+            ):
+>               app.run()
+
+tests/unit/test_fix_r2.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/app_test.py:845: in run
+    return self._tree.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/element_tree.py:4395: in run
+    widget_states = self.get_widget_states()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/element_tree.py:4372: in get_widget_states
+    w = get_widget_state(node)
+        ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/element_tree.py:4276: in get_widget_state
+    return node._widget_state
+           ^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/element_tree.py:2917: in _widget_state
+    if self.index is not None and len(self.options) > 0:
+       ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Selectbox(_value='Upload', label='Input source', options=['Preset', 'Upload files'])
+
+    @property
+    def index(self) -> int | None:
+        """The index of the current selection. (int)"""  # noqa: D400
+        if self.value is None:
+            return None
+    
+        if len(self.options) == 0:
+            return 0
+        formatted_value = _format_value_for_widget(self.format_func, self.value)
+>       return self.options.index(formatted_value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'Upload' is not in list
+
+.venv/lib/python3.12/site-packages/streamlit/testing/v1/element_tree.py:2878: ValueError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 15:31:45.577 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 15:31:46.049 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 15:31:46.083 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review17_p1_01_replay_selector_normalized
+FAILED tests/unit/test_fix_r2.py::test_review17_p1_02_unresolved_witness_shape
+FAILED tests/unit/test_fix_r2.py::test_review17_p2_01_ui_upload_oserror_clears_state

@@ -1,0 +1,226 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_review14_p1_01_oracle_str_subclass_normalized ______________
+
+    def test_review14_p1_01_oracle_str_subclass_normalized():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = _CaseInsensitiveStr("A.EPS")
+>       assert oracle_audit(raw)["decisions"][0]["status"] == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2250: AssertionError
+_____________ test_review14_p2_01_unknown_violation_class_rejected _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-34/test_review14_p2_01_unknown_vi0')
+
+    def test_review14_p2_01_unknown_violation_class_rejected(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        report = build_report(core_audit(build_preset("AF-A")), {}, {})
+        report["decisions"][0]["violations"][0]["violation_class"] = "BOGUS"
+        report["features"][0]["classes"][0] = "BOGUS"
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x7689e6b251c0>(['report', '/tmp/pytest-of-root/pytest-34/test_review14_p2_01_unknown_vi0/r.json'])
+
+tests/unit/test_fix_r2.py:2272: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-7543b5bb103e
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:10:09Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D-AAPL-2025-02-13 — LEAK
+
+- Visible records at cutoff: 1
+- **BOGUS** record `F-AAPL-Q4-2024` feature `eps_ttm` — effective availability is not before the decision time
+  - Witness: `eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `pe_ttm` — effective availability is not before the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+_______________ test_review14_p2_02_report_provenance_validated ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-34/test_review14_p2_02_report_pro0')
+
+    def test_review14_p2_02_report_provenance_validated(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        q = tmp_path / "r.json"
+        for mutate in (
+            lambda r: r.update(input_hashes={"facts": "bad"}),
+            lambda r: r.update(config=None),
+            lambda r: r.update(generated_at="yesterday"),
+            lambda r: r.update(run_id=""),
+        ):
+            report = build_report(
+                core_audit(build_preset("AF-A")), {"facts": "a" * 64}, {}
+            )
+            mutate(report)
+            q.write_text(json.dumps(report), encoding="utf-8")
+>           assert main(["report", str(q)]) == 2
+E           AssertionError: assert 0 == 2
+E            +  where 0 = <function main at 0x7689e6b251c0>(['report', '/tmp/pytest-of-root/pytest-34/test_review14_p2_02_report_pro0/r.json'])
+
+tests/unit/test_fix_r2.py:2294: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-8ea3e228f22b
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:10:09Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+- `facts`: `bad`
+
+## Decisions
+
+### D-AAPL-2025-02-13 — LEAK
+
+- Visible records at cutoff: 1
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `eps_ttm` — effective availability is not before the decision time
+  - Witness: `eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `pe_ttm` — effective availability is not before the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+___________________ test_review14_p3_01_feature_count_types ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-34/test_review14_p3_01_feature_co0')
+
+    def test_review14_p3_01_feature_count_types(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.data.presets import build_preset
+        from asoffence.io.report_writer import build_report
+    
+        q = tmp_path / "r.json"
+        for value in (True, 1.0):
+            report = build_report(core_audit(build_preset("AF-A")), {}, {})
+            report["features"][0]["violations"] = value
+            q.write_text(json.dumps(report), encoding="utf-8")
+>           assert main(["report", str(q)]) == 2
+E           AssertionError: assert 0 == 2
+E            +  where 0 = <function main at 0x7689e6b251c0>(['report', '/tmp/pytest-of-root/pytest-34/test_review14_p3_01_feature_co0/r.json'])
+
+tests/unit/test_fix_r2.py:2309: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-bd43171e00a4
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:10:09Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D-AAPL-2025-02-13 — LEAK
+
+- Visible records at cutoff: 1
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `eps_ttm` — effective availability is not before the decision time
+  - Witness: `eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+- **AVAILABILITY_AFTER_CUTOFF** record `F-AAPL-Q4-2024` feature `pe_ttm` — effective availability is not before the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+________________ test_review14_p3_02_smoke_invalid_utf8_config _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-34/test_review14_p3_02_smoke_inva0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7689e6a55490>
+
+    def test_review14_p3_02_smoke_invalid_utf8_config(tmp_path, monkeypatch):
+        import importlib.util
+    
+        spec = importlib.util.spec_from_file_location(
+            "smoke_ui", "scripts/smoke_ui.py"
+        )
+        smoke_ui = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(smoke_ui)
+        config = tmp_path / ".streamlit" / "config.toml"
+        config.parent.mkdir()
+        config.write_bytes(bytes([255]))
+        monkeypatch.setattr(smoke_ui, "REPO_ROOT", tmp_path)
+>       assert smoke_ui.main() == 1
+               ^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/smoke_ui.py:36: in main
+    config = tomllib.load(config_file)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fp = <_io.BufferedReader name='/tmp/pytest-of-root/pytest-34/test_review14_p3_02_smoke_inva0/.streamlit/config.toml'>
+parse_float = <class 'float'>
+
+    def load(fp: BinaryIO, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
+        """Parse TOML from a binary file object."""
+        b = fp.read()
+        try:
+>           s = b.decode()
+                ^^^^^^^^^^
+E           UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+/usr/lib/python3.12/tomllib/_parser.py:61: UnicodeDecodeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review14_p1_01_oracle_str_subclass_normalized
+FAILED tests/unit/test_fix_r2.py::test_review14_p2_01_unknown_violation_class_rejected
+FAILED tests/unit/test_fix_r2.py::test_review14_p2_02_report_provenance_validated
+FAILED tests/unit/test_fix_r2.py::test_review14_p3_01_feature_count_types - A...
+FAILED tests/unit/test_fix_r2.py::test_review14_p3_02_smoke_invalid_utf8_config

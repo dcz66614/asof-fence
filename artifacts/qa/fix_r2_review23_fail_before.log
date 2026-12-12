@@ -1,0 +1,82 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_review23_p1_01_undefined_sentinel_rejected ________________
+
+    def test_review23_p1_01_undefined_sentinel_rejected():
+        import pytest
+        from pydantic_core import PydanticUndefined
+    
+        from asoffence.core.validate import validate_bundle
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = "b.eps"
+        b = Bundle(**raw)
+        assert core_audit(b).decisions[0].status == "INDETERMINATE"
+        b.lineage[0].__dict__["source_node_id"] = PydanticUndefined
+        assert not validate_bundle(b).is_valid
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2999: Failed
+____________ test_review23_p2_01_subclass_deleted_nested_attribute _____________
+
+    def test_review23_p2_01_subclass_deleted_nested_attribute():
+        import pytest
+    
+        from asoffence.core.validate import normalize_bundle
+    
+        class Sub(Bundle):
+            pass
+    
+        b = Sub(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        del b.facts[0].event_time
+        with pytest.raises(ValueError):
+>           normalize_bundle(b)
+
+tests/unit/test_fix_r2.py:3020: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/validate.py:194: in normalize_bundle
+    bundle = Bundle.model_validate(bundle_data)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/models.py:308: in _availability_consistent
+    event_time=self.event_time,
+               ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time_kind=<EventTimeKind.OBSERVATION: 'OBSER...vailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None)
+item = 'event_time'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'FactRecord' object has no attribute 'event_time'
+
+.venv/lib/python3.12/site-packages/pydantic/main.py:1110: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review23_p1_01_undefined_sentinel_rejected
+FAILED tests/unit/test_fix_r2.py::test_review23_p2_01_subclass_deleted_nested_attribute

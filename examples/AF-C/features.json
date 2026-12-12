@@ -1,0 +1,46 @@
+{
+  "schema": "asoffence.features/1",
+  "nodes": [
+    {
+      "feature_id": "fundamentals.eps",
+      "kind": "source",
+      "op": null,
+      "parents": [],
+      "scope": "same_asset",
+      "window": null,
+      "universe_id": null
+    },
+    {
+      "feature_id": "market.close",
+      "kind": "source",
+      "op": null,
+      "parents": [],
+      "scope": "same_asset",
+      "window": null,
+      "universe_id": null
+    },
+    {
+      "feature_id": "eps_ttm",
+      "kind": "feature",
+      "op": "latest",
+      "parents": [
+        "fundamentals.eps"
+      ],
+      "scope": "same_asset",
+      "window": null,
+      "universe_id": null
+    },
+    {
+      "feature_id": "pe_ttm",
+      "kind": "feature",
+      "op": "ratio",
+      "parents": [
+        "market.close",
+        "eps_ttm"
+      ],
+      "scope": "same_asset",
+      "window": null,
+      "universe_id": null
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+decision_id,asset_id,decision_time,visibility_mode,cutoff_policy,universe_id
+D-AAPL-2025-02-13,AAPL,2025-02-13T20:00:00Z,PUBLIC,strict_before,

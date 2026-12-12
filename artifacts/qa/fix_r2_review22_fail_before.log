@@ -1,0 +1,153 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_review22_p1_01_deleted_nullable_evidence_rejected ____________
+
+    def test_review22_p1_01_deleted_nullable_evidence_rejected():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = "b.eps"
+        b = Bundle(**raw)
+        assert core_audit(b).decisions[0].status == "INDETERMINATE"
+        del b.lineage[0].source_node_id
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2923: Failed
+__________________ test_review22_p2_01_deleted_bundle_fields ___________________
+
+    def test_review22_p2_01_deleted_bundle_fields():
+        import pytest
+    
+        from asoffence.core.validate import normalize_bundle, validate_bundle
+    
+        for field_name in ("facts", "decisions", "manifest", "lineage",
+                           "agent_accesses", "universe_members"):
+            b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+            delattr(b, field_name)
+>           assert not validate_bundle(b).is_valid
+                       ^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2942: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/validate.py:218: in validate_bundle
+    if type(getattr(bundle, name)) is not list:
+            ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Bundle(decisions=[Decision(decision_id='D1', asset_id='AAPL', decision_time=datetime.datetime(2025, 2, 13, 20, 0, tzin...', consumer_asset_id='AAPL', dependency_role='input', source_node_id='a.eps')], agent_accesses=[], universe_members={})
+item = 'facts'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Bundle' object has no attribute 'facts'
+
+.venv/lib/python3.12/site-packages/pydantic/main.py:1110: AttributeError
+______________ test_review22_p2_02_visibility_deleted_attributes _______________
+
+    def test_review22_p2_02_visibility_deleted_attributes():
+        import pytest
+    
+        from asoffence.core.visibility import VisibleCounter, effective_available_at
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        d = b.decisions[0]
+        mode = d.visibility_mode
+        del d.visibility_mode
+        with pytest.raises(ValueError):
+>           VisibleCounter(b.facts).count(d)
+
+tests/unit/test_fix_r2.py:2959: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/visibility.py:165: in count
+    _check_decision(decision)
+src/asoffence/core/visibility.py:69: in _check_decision
+    if not isinstance(decision.visibility_mode, VisibilityMode):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Decision(decision_id='D1', asset_id='AAPL', decision_time=datetime.datetime(2025, 2, 13, 20, 0, tzinfo=datetime.timezone.utc), cutoff_policy=<CutoffPolicy.INCLUSIVE: 'inclusive'>, universe_id=None)
+item = 'visibility_mode'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Decision' object has no attribute 'visibility_mode'
+
+.venv/lib/python3.12/site-packages/pydantic/main.py:1110: AttributeError
+____________ test_review22_p2_03_subclass_nested_iterators_rejected ____________
+
+    def test_review22_p2_03_subclass_nested_iterators_rejected():
+        import pytest
+    
+        class Sub(Bundle):
+            pass
+    
+        t = "2025-02-13T19:00:00Z"
+        b = Sub(**_raw_bundle_dict(t))
+        access = {
+            "decision_id": "D1", "agent_id": "a", "tool_name": "t",
+            "source_id": "synthetic", "requested_at": t, "returned_at": t,
+            "record_ids": iter(["EA"]),
+        }
+        b = b.model_copy(update={"agent_accesses": [access]})
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2979: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review22_p1_01_deleted_nullable_evidence_rejected
+FAILED tests/unit/test_fix_r2.py::test_review22_p2_01_deleted_bundle_fields
+FAILED tests/unit/test_fix_r2.py::test_review22_p2_02_visibility_deleted_attributes
+FAILED tests/unit/test_fix_r2.py::test_review22_p2_03_subclass_nested_iterators_rejected

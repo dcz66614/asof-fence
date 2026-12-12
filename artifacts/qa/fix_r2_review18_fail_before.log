@@ -1,0 +1,148 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_________________ test_review18_p1_01_witness_args_normalized __________________
+
+    def test_review18_p1_01_witness_args_normalized():
+        from asoffence.core.graph import build_feature_graph
+        from asoffence.core.models import FeatureManifest
+        from asoffence.core.witness import find_minimal_witness
+    
+        class S(_AlwaysEqualStr):
+            def __hash__(self):
+                return hash("b.eps")
+    
+        manifest = FeatureManifest(nodes=[
+            FeatureNode(feature_id="a.eps", kind="source"),
+            FeatureNode(feature_id="b.eps", kind="source"),
+            FeatureNode(feature_id="f", kind="feature", op="ratio",
+                        parents=["a.eps", "b.eps"]),
+        ])
+        g = build_feature_graph(manifest)
+>       assert find_minimal_witness(g, "f", "EA", S("b.eps")) == ["f", "b.eps", "EA"]
+E       AssertionError: assert ['f', 'EA'] == ['f', 'b.eps', 'EA']
+E         
+E         At index 1 diff: 'EA' != 'b.eps'
+E         Right contains one more item: 'EA'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:2601: AssertionError
+________________ test_review18_p1_02_report_witness_consistency ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-11/test_review18_p1_02_report_wit0')
+
+    def test_review18_p1_02_report_witness_consistency(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.io.report_writer import build_report
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["asset_id"] = "MSFT"
+        raw["facts"][0]["availability_basis"] = "UNKNOWN"
+        raw["facts"][0]["available_at"] = None
+        report = build_report(core_audit(Bundle(**raw)), {}, {})
+        violations = report["decisions"][0]["violations"]
+        classes = {v["violation_class"] for v in violations}
+        assert {"CROSS_ENTITY", "UNKNOWN_AVAILABILITY"} <= classes
+        for v in violations:
+            if v["violation_class"] == "CROSS_ENTITY":
+                v["witness_path"] = ["f", "wrong", "EA"]
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x76051e1d28e0>(['report', '/tmp/pytest-of-root/pytest-11/test_review18_p1_02_report_wit0/r.json'])
+
+tests/unit/test_fix_r2.py:2624: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-0bd6a607bd21
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:37:32Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D1 — LEAK
+
+- Visible records at cutoff: 0
+- Reason: `UNKNOWN_AVAILABILITY:EA`
+- **CROSS_ENTITY** record `EA` feature `f` — same_asset feature consumed a record from another asset
+  - Witness: `f → wrong → EA`
+- **UNKNOWN_AVAILABILITY** record `EA` feature `f` — availability basis is UNKNOWN
+  - Witness: `f → a.eps → EA`
+
+## Warnings
+
+- 1 fact(s) have UNKNOWN availability
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+________________ test_review18_p2_01_visibility_api_type_checks ________________
+
+    def test_review18_p2_01_visibility_api_type_checks():
+        import pytest
+    
+        from asoffence.core.visibility import VisibleCounter, resolve_visible_records
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.facts[0].ingested_at = "2025-02-13T20:00:00Z"
+        copied = b.decisions[0].model_copy(update={"visibility_mode": "OBSERVED"})
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2635: Failed
+______________ test_review18_p2_02_graph_duplicate_nodes_rejected ______________
+
+    def test_review18_p2_02_graph_duplicate_nodes_rejected():
+        import pytest
+    
+        from asoffence.core.graph import build_feature_graph
+        from asoffence.core.models import FeatureManifest
+    
+        manifest = FeatureManifest(nodes=[
+            FeatureNode(feature_id="a.eps", kind="source"),
+            FeatureNode(feature_id="f", kind="feature", op="ratio",
+                        parents=["a.eps"]),
+        ])
+        manifest.nodes.append(
+            manifest.nodes[1].model_copy(update={"parents": ["a.eps"]})
+        )
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2655: Failed
+_______________ test_review18_p2_03_asof_select_args_normalized ________________
+
+    def test_review18_p2_03_asof_select_args_normalized():
+        from asoffence.core.visibility import asof_select
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+>       assert asof_select(
+            b.facts, b.decisions[0], _AlwaysEqualStr("MSFT"), "eps"
+        ) is None
+E       AssertionError: assert FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2, 13, 19, 0, t...vailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None) is None
+E        +  where FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2, 13, 19, 0, t...vailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None) = <function asof_select at 0x76051e234c20>([FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2, 13, 19, 0, ...ailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None)], Decision(decision_id='D1', asset_id='AAPL', decision_time=datetime.datetime(2025, 2, 13, 20, 0, tzinfo=datetime.timezo...sibility_mode=<VisibilityMode.PUBLIC: 'PUBLIC'>, cutoff_policy=<CutoffPolicy.INCLUSIVE: 'inclusive'>, universe_id=None), 'MSFT', 'eps')
+E        +    where [FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2, 13, 19, 0, ...ailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None)] = Bundle(facts=[FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2...', consumer_asset_id='AAPL', dependency_role='input', source_node_id='a.eps')], agent_accesses=[], universe_members={}).facts
+E        +    and   'MSFT' = _AlwaysEqualStr('MSFT')
+
+tests/unit/test_fix_r2.py:2663: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review18_p1_01_witness_args_normalized
+FAILED tests/unit/test_fix_r2.py::test_review18_p1_02_report_witness_consistency
+FAILED tests/unit/test_fix_r2.py::test_review18_p2_01_visibility_api_type_checks
+FAILED tests/unit/test_fix_r2.py::test_review18_p2_02_graph_duplicate_nodes_rejected
+FAILED tests/unit/test_fix_r2.py::test_review18_p2_03_asof_select_args_normalized

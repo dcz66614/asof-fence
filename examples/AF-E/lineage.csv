@@ -1,0 +1,4 @@
+decision_id,feature_id,source_record_id,consumer_asset_id,dependency_role,source_node_id
+D-AAPL-2025-02-13,eps_ttm,F-AAPL-Q4-2024,AAPL,fundamental_input,
+D-AAPL-2025-02-13,pe_ttm,F-AAPL-Q4-2024,AAPL,transitive_input,
+D-AAPL-2025-02-13,pe_ttm,F-AAPL-CLOSE-AF,AAPL,market_input,

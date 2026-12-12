@@ -1,0 +1,85 @@
+FF.FF                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_review2_p1_01_csv_lineage_preserves_padded_record_id ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-42/test_review2_p1_01_csv_lineage0')
+
+    def test_review2_p1_01_csv_lineage_preserves_padded_record_id(tmp_path):
+        # CSV normalization must not substitute record 'EA' for ' EA': the
+        # referenced record is late, so the verdict is LEAK, never CLEAN.
+        bundle = _padded_id_files(tmp_path, facts_format="jsonl")
+        assert [f.record_id for f in bundle.facts] == ["EA", " EA"]
+>       assert bundle.lineage[0].source_record_id == " EA"
+E       AssertionError: assert 'EA' == ' EA'
+E         
+E         -  EA
+E         ? -
+E         + EA
+
+tests/unit/test_fix_r2.py:742: AssertionError
+____________ test_review2_p1_01_csv_facts_preserve_padded_record_id ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-42/test_review2_p1_01_csv_facts_p0')
+
+    def test_review2_p1_01_csv_facts_preserve_padded_record_id(tmp_path):
+        bundle = _padded_id_files(tmp_path, facts_format="csv")
+>       assert [f.record_id for f in bundle.facts] == ["EA", " EA"]
+E       AssertionError: assert ['EA', 'EA'] == ['EA', ' EA']
+E         
+E         At index 1 diff: 'EA' != ' EA'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:753: AssertionError
+_________________ test_review2_p1_01_padded_enum_fails_closed __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-42/test_review2_p1_01_padded_enum0')
+
+    def test_review2_p1_01_padded_enum_fails_closed(tmp_path):
+        # A padded enum value is malformed input, not something to silently
+        # reinterpret: loading must fail rather than strip-and-accept.
+        import pytest
+    
+        from asoffence.io.csv_reader import read_facts_csv
+    
+        facts_path = tmp_path / "facts.csv"
+        facts_path.write_text(
+            "record_id,asset_id,field,value,available_at,ingested_at,"
+            "availability_basis,source_id,revision_id,event_time,event_time_kind\n"
+            "EA,AAPL,eps,1.0,2025-02-10T10:00:00Z,, EXACT,synthetic,r1,"
+            "2025-02-09T10:00:00Z,OBSERVATION\n",
+            encoding="utf-8",
+        )
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:798: Failed
+______________ test_review2_p2_01_demotion_covers_unresolved_rows ______________
+
+    def test_review2_p2_01_demotion_covers_unresolved_rows():
+        # Every row for a conflicted record becomes LINEAGE_SOURCE_UNRESOLVED,
+        # including a row that on its own would be LINEAGE_FIELD_UNRESOLVED.
+        manifest = FeatureManifest(schema="asoffence.features/1", nodes=[
+            src("a.eps"), src("b.eps"), feat("f", ["a.eps", "b.eps"]),
+            src("m.close"), feat("g", ["m.close"]),
+        ])
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=manifest, lineage=[
+            row("f", "EA", node="a.eps"),
+            row("f", "EA", node="b.eps"),
+            row("g", "EA"),
+            row("g", "FC", node="m.close", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+        assert res.status == "INDETERMINATE"
+        ea_classes = [f.violation_class for f in res.findings if f.record_id == "EA"]
+>       assert ea_classes == ["LINEAGE_SOURCE_UNRESOLVED"] * 3
+E       AssertionError: assert ['LINEAGE_SOU...D_UNRESOLVED'] == ['LINEAGE_SOU...E_UNRESOLVED']
+E         
+E         At index 2 diff: 'LINEAGE_FIELD_UNRESOLVED' != 'LINEAGE_SOURCE_UNRESOLVED'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:818: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review2_p1_01_csv_lineage_preserves_padded_record_id
+FAILED tests/unit/test_fix_r2.py::test_review2_p1_01_csv_facts_preserve_padded_record_id
+FAILED tests/unit/test_fix_r2.py::test_review2_p1_01_padded_enum_fails_closed
+FAILED tests/unit/test_fix_r2.py::test_review2_p2_01_demotion_covers_unresolved_rows

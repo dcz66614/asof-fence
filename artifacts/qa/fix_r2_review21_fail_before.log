@@ -1,0 +1,92 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_review21_p2_01_validate_and_normalize_never_raise_attribute _______
+
+    def test_review21_p2_01_validate_and_normalize_never_raise_attribute():
+        import pytest
+    
+        from asoffence.core.validate import normalize_bundle, validate_bundle
+    
+        for bad in (None, {}, [], 7):
+>           result = validate_bundle(bad)
+                     ^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2870: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+bundle = None
+
+    def validate_bundle(bundle: Bundle) -> ValidationResult:
+        """Validate referential integrity of a bundle. Never raises for bad data."""
+        errors: list[str] = []
+        warnings: list[str] = []
+    
+        # Field-type guards first (FIX-R2 review round 19, P2-03): copied
+        # model instances can carry wrong-typed fields; report them as
+        # validation errors instead of raising AttributeError/TypeError.
+        for name in ("facts", "decisions", "lineage", "agent_accesses"):
+>           if type(getattr(bundle, name)) is not list:
+                    ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'facts'
+
+src/asoffence/core/validate.py:205: AttributeError
+__________________ test_review21_p2_02_graph_container_guards __________________
+
+    def test_review21_p2_02_graph_container_guards():
+        import pytest
+    
+        from asoffence.core.graph import build_feature_graph
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        for bad in (None, {}, b, b.manifest.model_copy(update={"nodes": [{}]}),
+                    b.manifest.model_copy(update={"nodes": None})):
+            with pytest.raises(ValueError):
+>               build_feature_graph(bad)
+
+tests/unit/test_fix_r2.py:2892: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+manifest = None
+
+    def build_feature_graph(manifest: FeatureManifest) -> FeatureGraph:
+        """Build and validate the feature DAG. Raises ValueError on any defect."""
+        seen: set[str] = set()
+>       for n in manifest.nodes:
+                 ^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'nodes'
+
+src/asoffence/core/graph.py:195: AttributeError
+____________ test_review21_p2_03_visibility_iterators_materialized _____________
+
+    def test_review21_p2_03_visibility_iterators_materialized():
+        from asoffence.core.visibility import VisibleCounter, VisibleResolver
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        with VisibleResolver(iter(b.facts)) as resolver:
+>           assert resolver.visible_ids(b.decisions[0]) == {"EA"}
+E           AssertionError: assert set() == {'EA'}
+E             
+E             Extra items in the right set:
+E             'EA'
+E             Use -v to get more diff
+
+tests/unit/test_fix_r2.py:2900: AssertionError
+________________ test_review21_p3_01_manifest_schema_validated _________________
+
+    def test_review21_p3_01_manifest_schema_validated():
+        from asoffence.core.validate import validate_bundle
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        manifest = b.manifest.model_copy(update={"schema_": "bad"})
+        candidate = b.model_copy(update={"manifest": manifest})
+>       assert not validate_bundle(candidate).is_valid
+E       AssertionError: assert not True
+E        +  where True = ValidationResult(is_valid=True, errors=[], warnings=[]).is_valid
+E        +    where ValidationResult(is_valid=True, errors=[], warnings=[]) = <function validate_bundle at 0x7315e9cdd4e0>(Bundle(facts=[FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2...', consumer_asset_id='AAPL', dependency_role='input', source_node_id='a.eps')], agent_accesses=[], universe_members={}))
+
+tests/unit/test_fix_r2.py:2910: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review21_p2_01_validate_and_normalize_never_raise_attribute
+FAILED tests/unit/test_fix_r2.py::test_review21_p2_02_graph_container_guards
+FAILED tests/unit/test_fix_r2.py::test_review21_p2_03_visibility_iterators_materialized
+FAILED tests/unit/test_fix_r2.py::test_review21_p3_01_manifest_schema_validated

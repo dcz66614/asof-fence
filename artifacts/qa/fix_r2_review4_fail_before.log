@@ -1,0 +1,108 @@
+FFFFF.FF                                                                 [100%]
+=================================== FAILURES ===================================
+______________ test_review4_p1_01_dst_fallback_uses_utc_instants _______________
+
+    def test_review4_p1_01_dst_fallback_uses_utc_instants():
+        # Repeated-hour (DST fallback) timestamps sharing one ZoneInfo must
+        # compare by UTC instant, not wall clock: ingested 01:10 fold=1 is
+        # 06:10Z, after the 06:00Z cutoff, so OBSERVED effective time leaks.
+        from zoneinfo import ZoneInfo
+    
+        z = ZoneInfo("America/New_York")
+        f = FactRecord(
+            record_id="EA", asset_id="AAPL", field="eps", value=1.0,
+            available_at=datetime(2025, 11, 2, 1, 50, tzinfo=z, fold=0),
+            ingested_at=datetime(2025, 11, 2, 1, 10, tzinfo=z, fold=1),
+            event_time=datetime(2025, 11, 1, 12, 0, tzinfo=z),
+            availability_basis="EXACT", source_id="synthetic", revision_id="1",
+        )
+        # Timestamps are normalized to UTC at the model boundary.
+>       assert f.available_at.hour == 5 and f.available_at.utcoffset().total_seconds() == 0
+E       AssertionError: assert (1 == 5)
+E        +  where 1 = datetime.datetime(2025, 11, 2, 1, 50, tzinfo=zoneinfo.ZoneInfo(key='America/New_York')).hour
+E        +    where datetime.datetime(2025, 11, 2, 1, 50, tzinfo=zoneinfo.ZoneInfo(key='America/New_York')) = FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 11, 1, 12, 0, t...vailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None).available_at
+
+tests/unit/test_fix_r2.py:1017: AssertionError
+____________ test_review4_p1_02_string_epoch_milliseconds_rejected _____________
+
+    def test_review4_p1_02_string_epoch_milliseconds_rejected():
+        import pytest
+    
+>       with pytest.raises(ValueError, match="ISO-8601|epoch"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1039: Failed
+__________________ test_review4_p1_03_short_csv_row_rejected ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-59/test_review4_p1_03_short_csv_r0')
+
+    def test_review4_p1_03_short_csv_row_rejected(tmp_path):
+        import pytest
+    
+        from asoffence.io.lineage_reader import read_lineage
+    
+        lin_path = tmp_path / "lineage.csv"
+        lin_path.write_text(
+            "decision_id,feature_id,consumer_asset_id,dependency_role,"
+            "source_record_id,source_node_id\n"
+            "D1,F,AAPL,EA,s.eps\n",
+            encoding="utf-8",
+        )
+>       with pytest.raises(ValueError, match="fields|row"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1067: Failed
+___________ test_review4_p1_04_future_only_window_start_is_mismatch ____________
+
+    def test_review4_p1_04_future_only_window_start_is_mismatch():
+        b = _agent_bundle("2025-02-13T21:00:00Z", None)
+        res = core_audit(b).decisions[0]
+>       assert res.status == "LEAK"
+E       AssertionError: assert 'CLEAN' == 'LEAK'
+E         
+E         - LEAK
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1094: AssertionError
+_______________ test_review4_p1_04_unbounded_window_is_mismatch ________________
+
+    def test_review4_p1_04_unbounded_window_is_mismatch():
+        # A window with a start but no end is unbounded: its scope crosses
+        # the decision time by construction.
+        b = _agent_bundle("2025-02-13T19:00:00Z", None)
+        res = core_audit(b).decisions[0]
+>       assert res.status == "LEAK"
+E       AssertionError: assert 'CLEAN' == 'LEAK'
+E         
+E         - LEAK
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1104: AssertionError
+___________ test_review4_p1_05_impossible_agent_chronology_rejected ____________
+
+    def test_review4_p1_05_impossible_agent_chronology_rejected():
+        import pytest
+    
+        from asoffence.core.models import AgentAccess
+    
+>       with pytest.raises(ValueError, match="requested_at|returned_at|chronology"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1125: Failed
+______________ test_review4_p2_01_fact_value_required_and_finite _______________
+
+    def test_review4_p2_01_fact_value_required_and_finite():
+        import pytest
+    
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1138: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review4_p1_01_dst_fallback_uses_utc_instants
+FAILED tests/unit/test_fix_r2.py::test_review4_p1_02_string_epoch_milliseconds_rejected
+FAILED tests/unit/test_fix_r2.py::test_review4_p1_03_short_csv_row_rejected
+FAILED tests/unit/test_fix_r2.py::test_review4_p1_04_future_only_window_start_is_mismatch
+FAILED tests/unit/test_fix_r2.py::test_review4_p1_04_unbounded_window_is_mismatch
+FAILED tests/unit/test_fix_r2.py::test_review4_p1_05_impossible_agent_chronology_rejected
+FAILED tests/unit/test_fix_r2.py::test_review4_p2_01_fact_value_required_and_finite

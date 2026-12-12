@@ -1,0 +1,98 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________ test_review6_p1_01_offset_seconds_rejected_by_both ______________
+
+    def test_review6_p1_01_offset_seconds_rejected_by_both():
+        import pytest
+    
+        for ts_value in ("2025-02-13T20:00:00-00:00:01",
+                         "2025-02-13T20:00:00+01:00:00"):
+            raw = _raw_bundle_dict(ts_value)
+            with pytest.raises(ValueError):
+                Bundle(**raw)
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1311: Failed
+__________________ test_review6_p1_02_assignment_is_validated __________________
+
+    def test_review6_p1_02_assignment_is_validated():
+        # Mutating a model field must re-validate: assigning the string
+        # "OBSERVED" coerces to the enum (OBSERVED semantics apply), and an
+        # invalid assignment raises instead of silently changing semantics.
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["ingested_at"] = "2025-02-13T20:00:00.000001Z"
+        b = Bundle(**raw)
+        b.decisions[0].visibility_mode = "OBSERVED"
+>       assert core_audit(b).decisions[0].status == "LEAK"
+E       AssertionError: assert 'CLEAN' == 'LEAK'
+E         
+E         - LEAK
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1325: AssertionError
+________ test_review6_p2_01_oracle_rejects_invalid_periods_and_windows _________
+
+    def test_review6_p2_01_oracle_rejects_invalid_periods_and_windows():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["period_start"] = "1739476800"
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1337: Failed
+________________ test_review6_p2_02_supersession_cycle_rejected ________________
+
+    def test_review6_p2_02_supersession_cycle_rejected():
+        import pytest
+    
+        from asoffence.core.validate import validate_bundle
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["supersedes_id"] = "B"
+        other = dict(raw["facts"][0], record_id="B", supersedes_id="EA")
+        raw["facts"].append(other)
+        b = Bundle(**raw)
+        errors = validate_bundle(b)
+>       assert any("cycle" in e for e in errors)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'ValidationResult' object is not iterable
+
+tests/unit/test_fix_r2.py:1368: TypeError
+_____________ test_review6_p2_03_numeric_values_preserved_exactly ______________
+
+    def test_review6_p2_03_numeric_values_preserved_exactly():
+        import numpy as np
+        import pytest
+        from decimal import Decimal
+    
+        f = FactRecord(
+            record_id="N", asset_id="AAPL", field="eps",
+            value=np.int64(2**53 + 1),
+            available_at="2025-02-10T10:00:00Z",
+            availability_basis="EXACT", source_id="synthetic", revision_id="1",
+        )
+>       assert f.value == 2**53 + 1 and type(f.value) is int
+E       AssertionError: assert (9007199254740992.0 == ((2 ** 53) + 1))
+E        +  where 9007199254740992.0 = FactRecord(record_id='N', asset_id='AAPL', field='eps', value=9007199254740992.0, event_time=None, event_time_kind=<Ev...vailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None).value
+
+tests/unit/test_fix_r2.py:1386: AssertionError
+___________________ test_review6_p3_01_bool_window_rejected ____________________
+
+    def test_review6_p3_01_bool_window_rejected():
+        import pytest
+    
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1406: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review6_p1_01_offset_seconds_rejected_by_both
+FAILED tests/unit/test_fix_r2.py::test_review6_p1_02_assignment_is_validated
+FAILED tests/unit/test_fix_r2.py::test_review6_p2_01_oracle_rejects_invalid_periods_and_windows
+FAILED tests/unit/test_fix_r2.py::test_review6_p2_02_supersession_cycle_rejected
+FAILED tests/unit/test_fix_r2.py::test_review6_p2_03_numeric_values_preserved_exactly
+FAILED tests/unit/test_fix_r2.py::test_review6_p3_01_bool_window_rejected - F...

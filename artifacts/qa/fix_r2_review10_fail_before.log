@@ -1,0 +1,96 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_review10_p1_01_dst_fold_model_copy_normalized ______________
+
+    def test_review10_p1_01_dst_fold_model_copy_normalized():
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+    
+        z = ZoneInfo("America/New_York")
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.facts[0] = b.facts[0].model_copy(
+            update={"available_at": datetime(2025, 11, 2, 1, 10, tzinfo=z, fold=1)}
+        )
+        b.decisions[0] = b.decisions[0].model_copy(
+            update={"decision_time": datetime(2025, 11, 2, 1, 50, tzinfo=z, fold=0)}
+        )
+        # Availability 06:10 UTC is after the 05:50 UTC decision.
+>       assert core_audit(b).decisions[0].status == "LEAK"
+E       AssertionError: assert 'CLEAN' == 'LEAK'
+E         
+E         - LEAK
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1865: AssertionError
+________________ test_review10_p1_02_empty_identifiers_rejected ________________
+
+    def test_review10_p1_02_empty_identifiers_rejected():
+        import pytest
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.lineage[0] = b.lineage[0].model_copy(update={"source_record_id": ""})
+        b.facts[0] = b.facts[0].model_copy(update={"record_id": ""})
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1874: Failed
+_____________ test_review10_p2_01_nonfinite_and_metadata_rejected ______________
+
+    def test_review10_p2_01_nonfinite_and_metadata_rejected():
+        import pytest
+    
+        for update in ({"value": float("nan")}, {"value": float("inf")},
+                       {"unit": 1}, {"currency": 2}):
+            b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+            b.facts[0] = b.facts[0].model_copy(update=update)
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1889: Failed
+_____________ test_review10_p3_01_dict_elements_raise_value_error ______________
+
+    def test_review10_p3_01_dict_elements_raise_value_error():
+        import pytest
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b = b.model_copy(update={"lineage": [dict(b.lineage[0].model_dump())]})
+        # A well-formed dict element is validated into a model and audits.
+>       assert core_audit(b).decisions[0].status == "CLEAN"
+               ^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:1899: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/replay.py:210: in audit_bundle
+    bundle = _revalidate(bundle)
+             ^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:179: in _revalidate
+    "lineage": _normalize(bundle.lineage, LineageRow, _lineage_types_ok),
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:138: in _normalize
+    else _rebuild(item, model)
+         ^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/replay.py:72: in _rebuild
+    return model.model_validate(_base_input(item, model))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+item = {'decision_id': 'D1', 'feature_id': 'f', 'source_record_id': 'EA', 'consumer_asset_id': 'AAPL', ...}
+model = <class 'asoffence.core.models.LineageRow'>
+
+    def _base_input(item: BaseModel, model: type[BaseModel]) -> dict:
+        """Field values read from live attributes, never from serialization.
+    
+        A subclass may declare ``Field(..., exclude=True)``; reconstructing
+        from ``model_dump()`` would then silently drop that evidence and
+        substitute defaults (FIX-R2 review round 9, P1-01).
+        """
+>       return {name: getattr(item, name) for name in model.model_fields}
+                      ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'dict' object has no attribute 'decision_id'
+
+src/asoffence/core/replay.py:68: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review10_p1_01_dst_fold_model_copy_normalized
+FAILED tests/unit/test_fix_r2.py::test_review10_p1_02_empty_identifiers_rejected
+FAILED tests/unit/test_fix_r2.py::test_review10_p2_01_nonfinite_and_metadata_rejected
+FAILED tests/unit/test_fix_r2.py::test_review10_p3_01_dict_elements_raise_value_error

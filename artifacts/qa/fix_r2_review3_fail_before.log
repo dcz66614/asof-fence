@@ -1,0 +1,128 @@
+FFFFF.F.FF                                                               [100%]
+=================================== FAILURES ===================================
+_______________ test_review3_p1_01_duplicate_csv_header_rejected _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-46/test_review3_p1_01_duplicate_c0')
+
+    def test_review3_p1_01_duplicate_csv_header_rejected(tmp_path):
+        import pytest
+    
+>       with pytest.raises(ValueError, match="duplicate"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:849: Failed
+_________ test_review3_p1_01_normalized_duplicate_csv_header_rejected __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-46/test_review3_p1_01_normalized_0')
+
+    def test_review3_p1_01_normalized_duplicate_csv_header_rejected(tmp_path):
+        import pytest
+    
+>       with pytest.raises(ValueError, match="duplicate"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:861: Failed
+_______________ test_review3_p1_02_duplicate_jsonl_key_rejected ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-46/test_review3_p1_02_duplicate_j0')
+
+    def test_review3_p1_02_duplicate_jsonl_key_rejected(tmp_path):
+        import pytest
+    
+>       with pytest.raises(ValueError, match="duplicate"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:873: Failed
+______________ test_review3_p1_02_duplicate_manifest_key_rejected ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-46/test_review3_p1_02_duplicate_m0')
+
+    def test_review3_p1_02_duplicate_manifest_key_rejected(tmp_path):
+        import pytest
+    
+        from asoffence.io.json_reader import read_features_json
+    
+        feat_path = tmp_path / "features.json"
+        feat_path.write_text(
+            '{"schema": "asoffence.features/1", "schema": "asoffence.features/1",'
+            ' "nodes": []}',
+            encoding="utf-8",
+        )
+>       with pytest.raises(ValueError, match="duplicate"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:895: Failed
+______________ test_review3_p1_03_unterminated_csv_quote_rejected ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-46/test_review3_p1_03_unterminate0')
+
+    def test_review3_p1_03_unterminated_csv_quote_rejected(tmp_path):
+        import pytest
+    
+>       with pytest.raises(ValueError, match="malformed|quote|CSV"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:902: Failed
+_____________ test_review3_p1_04_submicrosecond_timestamp_rejected _____________
+
+    def test_review3_p1_04_submicrosecond_timestamp_rejected():
+        import pytest
+    
+>       with pytest.raises(ValueError, match="microsecond|precision"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:928: Failed
+_______ test_review3_p1_04_one_microsecond_after_inclusive_cutoff_leaks ________
+
+    def test_review3_p1_04_one_microsecond_after_inclusive_cutoff_leaks():
+        # Guard: +1 microsecond past an inclusive cutoff is a LEAK (the
+        # boundary the nanosecond case must not slip under).
+        late = fact("LATE", avail="2025-02-13T20:00:00.000001Z",
+                    event="2025-02-13T19:00:00Z")
+>       d = dec(cutoff="inclusive")
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: dec() got an unexpected keyword argument 'cutoff'
+
+tests/unit/test_fix_r2.py:944: TypeError
+__________ test_review3_p1_04_parquet_nanosecond_timestamps_rejected ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-46/test_review3_p1_04_parquet_nan0')
+
+    def test_review3_p1_04_parquet_nanosecond_timestamps_rejected(tmp_path):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        import pytest
+    
+        from asoffence.io.parquet_reader import read_facts_parquet
+    
+        table = pa.table({
+            "record_id": ["EA"],
+            "asset_id": ["AAPL"],
+            "field": ["eps"],
+            "value": [1.0],
+            "available_at": pa.array(
+                [1739443200000000001], type=pa.timestamp("ns", tz="UTC")
+            ),
+            "availability_basis": ["EXACT"],
+            "source_id": ["synthetic"],
+            "revision_id": ["r1"],
+            "event_time": pa.array(
+                [1739356800000000000], type=pa.timestamp("ns", tz="UTC")
+            ),
+            "event_time_kind": ["OBSERVATION"],
+        })
+        pq_path = tmp_path / "facts.parquet"
+        pq.write_table(table, pq_path)
+>       with pytest.raises(ValueError, match="nanosecond|microsecond|precision"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:984: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_01_duplicate_csv_header_rejected
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_01_normalized_duplicate_csv_header_rejected
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_02_duplicate_jsonl_key_rejected
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_02_duplicate_manifest_key_rejected
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_03_unterminated_csv_quote_rejected
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_04_submicrosecond_timestamp_rejected
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_04_one_microsecond_after_inclusive_cutoff_leaks
+FAILED tests/unit/test_fix_r2.py::test_review3_p1_04_parquet_nanosecond_timestamps_rejected

@@ -1,0 +1,138 @@
+FFFF.FF                                                                  [100%]
+=================================== FAILURES ===================================
+___________ test_review5_p1_01_pandas_nanosecond_timestamp_rejected ____________
+
+    def test_review5_p1_01_pandas_nanosecond_timestamp_rejected():
+        import pandas as pd
+        import pytest
+    
+>       with pytest.raises(ValueError, match="microsecond|precision"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1174: Failed
+__________ test_review5_p1_01_pandas_microsecond_timestamp_normalized __________
+
+    def test_review5_p1_01_pandas_microsecond_timestamp_normalized():
+        # A pandas Timestamp at microsecond precision is accepted but stored
+        # as a plain datetime, so serialization cannot change the verdict.
+        import pandas as pd
+    
+        f = FactRecord(
+            record_id="US", asset_id="AAPL", field="eps", value=1.0,
+            available_at=pd.Timestamp("2025-02-13T20:00:00.000001Z"),
+            event_time=pd.Timestamp("2025-02-13T19:00:00Z"),
+            availability_basis="EXACT", source_id="synthetic", revision_id="1",
+        )
+>       assert type(f.available_at) is datetime
+E       AssertionError: assert <class 'pandas.Timestamp'> is datetime
+E        +  where <class 'pandas.Timestamp'> = type(Timestamp('2025-02-13 20:00:00.000001+0000', tz='UTC'))
+E        +    where Timestamp('2025-02-13 20:00:00.000001+0000', tz='UTC') = FactRecord(record_id='US', asset_id='AAPL', field='eps', value=1.0, event_time=Timestamp('2025-02-13 19:00:00+0000', t...vailabilityBasis.EXACT: 'EXACT'>, source_id='synthetic', revision_id='1', supersedes_id=None, unit=None, currency=None).available_at
+
+tests/unit/test_fix_r2.py:1194: AssertionError
+______________ test_review5_p1_02_lowercase_z_parity_on_raw_input ______________
+
+    def test_review5_p1_02_lowercase_z_parity_on_raw_input():
+        raw = _raw_bundle_dict("2025-02-13T20:00:00.000001z")
+        core = core_audit(Bundle(**raw)).decisions[0]
+        assert core.status == "LEAK"
+>       oracle = oracle_audit(raw)["decisions"][0]
+                 ^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:1238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/oracle/oracle.py:470: in audit_bundle
+    eff = effective(fact)
+          ^^^^^^^^^^^^^^^
+tests/oracle/oracle.py:235: in effective
+    avail = _parse(fact.get("available_at"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ts = '2025-02-13T20:00:00.000001z'
+
+    def _parse(ts: str | None) -> datetime | None:
+        if ts is not None:
+            # ISO-8601 datetimes only: numeric (epoch) strings are rejected,
+            # never reinterpreted — an epoch-millisecond string could lose
+            # sub-microsecond precision and land exactly on a cutoff.
+            head = ts[:10]
+            if not (
+                len(head) == 10
+                and head[4] == "-"
+                and head[7] == "-"
+                and head[:4].isdigit()
+                and head[5:7].isdigit()
+                and head[8:10].isdigit()
+                and len(ts) > 11
+                and ts[10] in "Tt "
+            ):
+                raise ValueError(
+                    "timestamp must be an ISO-8601 datetime string "
+                    "(epoch numbers are not accepted)"
+                )
+            # Sub-microsecond precision must fail closed, never truncate:
+            # a +1ns availability is strictly after an inclusive cutoff.
+            for sep in (".", ","):
+                if sep in ts:
+                    fraction = ""
+                    for ch in ts.split(sep, 1)[1]:
+                        if ch.isdigit():
+                            fraction += ch
+                        else:
+                            break
+                    if len(fraction) > 6 and any(c != "0" for c in fraction[6:]):
+                        raise ValueError(
+                            "timestamp has sub-microsecond precision; "
+                            "rejected instead of truncated"
+                        )
+                    break
+        if ts is None:
+            return None
+>       return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Invalid isoformat string: '2025-02-13T20:00:00.000001z'
+
+tests/oracle/oracle.py:95: ValueError
+______________ test_review5_p1_02_unicode_minus_rejected_by_both _______________
+
+    def test_review5_p1_02_unicode_minus_rejected_by_both():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T15:00:00.000001\u221205:00")
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1246: Failed
+__________________ test_review5_oracle_validates_requested_at __________________
+
+    def test_review5_oracle_validates_requested_at():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["agent_accesses"] = [{
+            "decision_id": "D1", "agent_id": "agent-1", "tool_name": "search",
+            "source_id": "synthetic",
+            "requested_at": "1739476800000.000001",
+            "returned_at": "2025-02-13T19:00:00Z",
+            "record_ids": ["EA"],
+        }]
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1273: Failed
+__________________ test_review5_period_dates_use_iso_grammar ___________________
+
+    def test_review5_period_dates_use_iso_grammar():
+        import pytest
+    
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1283: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review5_p1_01_pandas_nanosecond_timestamp_rejected
+FAILED tests/unit/test_fix_r2.py::test_review5_p1_01_pandas_microsecond_timestamp_normalized
+FAILED tests/unit/test_fix_r2.py::test_review5_p1_02_lowercase_z_parity_on_raw_input
+FAILED tests/unit/test_fix_r2.py::test_review5_p1_02_unicode_minus_rejected_by_both
+FAILED tests/unit/test_fix_r2.py::test_review5_oracle_validates_requested_at
+FAILED tests/unit/test_fix_r2.py::test_review5_period_dates_use_iso_grammar

@@ -1,0 +1,121 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__________ test_review19_p1_01_direct_classification_decision_filter ___________
+
+    def test_review19_p1_01_direct_classification_decision_filter():
+        from asoffence.core.classify import aggregate_status, audit_lineage
+        from asoffence.core.graph import build_feature_graph
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.lineage[0] = b.lineage[0].model_copy(
+            update={"decision_id": _AlwaysEqualStr("D2")}
+        )
+        findings, reasons = audit_lineage(
+            b, build_feature_graph(b.manifest), b.decisions[0]
+        )
+>       assert aggregate_status(findings, reasons, True) != "CLEAN"
+E       AssertionError: assert 'CLEAN' != 'CLEAN'
+E        +  where 'CLEAN' = <function aggregate_status at 0x7274697662a0>([], [], True)
+
+tests/unit/test_fix_r2.py:2683: AssertionError
+___________ test_review19_p1_02_direct_classification_decision_types ___________
+
+    def test_review19_p1_02_direct_classification_decision_types():
+        import pytest
+    
+        from asoffence.core.classify import audit_lineage
+        from asoffence.core.graph import build_feature_graph
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.facts[0].ingested_at = "2025-02-13T21:00:00Z"
+        b.decisions[0] = b.decisions[0].model_copy(
+            update={"visibility_mode": "OBSERVED"}
+        )
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2697: Failed
+_____________ test_review19_p2_01_mixed_binding_report_round_trips _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-16/test_review19_p2_01_mixed_bind0')
+
+    def test_review19_p2_01_mixed_binding_report_round_trips(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.io.report_writer import build_report
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["asset_id"] = "MSFT"
+        raw["lineage"].append(dict(raw["lineage"][0], source_node_id="missing"))
+        report = build_report(core_audit(Bundle(**raw)), {}, {})
+        q = tmp_path / "r.json"
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = <function main at 0x727469f171a0>(['report', '/tmp/pytest-of-root/pytest-16/test_review19_p2_01_mixed_bind0/r.json'])
+
+tests/unit/test_fix_r2.py:2713: AssertionError
+----------------------------- Captured stderr call -----------------------------
+report: input error: report witnesses contradict each other for feature 'f' record 'EA'
+__________________ test_review19_p2_02_visibility_fact_types ___________________
+
+    def test_review19_p2_02_visibility_fact_types():
+        import pytest
+    
+        from asoffence.core.visibility import VisibleCounter, resolve_visible_records
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        fact = b.facts[0].model_copy(update={"availability_basis": "UNKNOWN"})
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2723: Failed
+_______________ test_review19_p2_03_validate_bundle_never_raises _______________
+
+    def test_review19_p2_03_validate_bundle_never_raises():
+        from asoffence.core.validate import validate_bundle
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.facts[0] = b.facts[0].model_copy(update={"availability_basis": "UNKNOWN"})
+>       result = validate_bundle(b)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2737: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/validate.py:155: in validate_bundle
+    proxy_count = sum(1 for f in bundle.facts if f.availability_basis.value == "PROXY")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7274697f3490>
+
+>   proxy_count = sum(1 for f in bundle.facts if f.availability_basis.value == "PROXY")
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'value'
+
+src/asoffence/core/validate.py:155: AttributeError
+__________________ test_review19_p2_04_graph_node_invariants ___________________
+
+    def test_review19_p2_04_graph_node_invariants():
+        import pytest
+    
+        from asoffence.core.graph import build_feature_graph
+        from asoffence.core.validate import validate_bundle
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.manifest.nodes.append(FeatureNode(feature_id="b.eps", kind="source"))
+        b.manifest.nodes[0].parents.append("b.eps")
+>       assert not validate_bundle(b).is_valid
+E       AssertionError: assert not True
+E        +  where True = ValidationResult(is_valid=True, errors=[], warnings=[]).is_valid
+E        +    where ValidationResult(is_valid=True, errors=[], warnings=[]) = <function validate_bundle at 0x7274697663e0>(Bundle(facts=[FactRecord(record_id='EA', asset_id='AAPL', field='eps', value=1.0, event_time=datetime.datetime(2025, 2...', consumer_asset_id='AAPL', dependency_role='input', source_node_id='a.eps')], agent_accesses=[], universe_members={}))
+
+tests/unit/test_fix_r2.py:2756: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review19_p1_01_direct_classification_decision_filter
+FAILED tests/unit/test_fix_r2.py::test_review19_p1_02_direct_classification_decision_types
+FAILED tests/unit/test_fix_r2.py::test_review19_p2_01_mixed_binding_report_round_trips
+FAILED tests/unit/test_fix_r2.py::test_review19_p2_02_visibility_fact_types
+FAILED tests/unit/test_fix_r2.py::test_review19_p2_03_validate_bundle_never_raises
+FAILED tests/unit/test_fix_r2.py::test_review19_p2_04_graph_node_invariants

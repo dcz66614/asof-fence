@@ -1,0 +1,6 @@
+[browser]
+# Disable Streamlit usage-stats telemetry to meet the zero-telemetry requirement.
+gatherUsageStats = false
+
+[server]
+headless = true

@@ -1,0 +1,290 @@
+FF.FFFFFFF.F.FF                                                          [100%]
+=================================== FAILURES ===================================
+_____________ test_p1_02_preannounced_schedule_is_not_future_event _____________
+
+    def test_p1_02_preannounced_schedule_is_not_future_event():
+        # GPT's constructed counterexample: earnings schedule announced
+        # 2025-02-10, decision 2025-02-13, pre-announced future earnings
+        # date 2025-02-20. Publicly available at decision time: must NOT be
+        # FUTURE_EVENT merely because event_time is in the future (§9.2).
+>       sched = fact("FS", avail="2025-02-10T10:00:00Z",
+                     event="2025-02-20T21:00:00Z", kind="PREANNOUNCED_SCHEDULE")
+
+tests/unit/test_fix_r1.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rid = 'FS', asset = 'AAPL', field = 'eps', avail = '2025-02-10T10:00:00Z'
+ing = None, basis = 'EXACT', event = '2025-02-20T21:00:00Z'
+kind = 'PREANNOUNCED_SCHEDULE', supersedes = None
+
+    def fact(rid, asset="AAPL", field="eps", avail="2025-02-10T10:00:00Z",
+             ing=None, basis="EXACT", event=None, kind=None, supersedes=None):
+        kwargs = dict(
+            record_id=rid, asset_id=asset, field=field, value=1.0,
+            event_time=ts(event) if event else None,
+            available_at=ts(avail) if avail else None,
+            ingested_at=ts(ing) if ing else None,
+            availability_basis=basis, source_id="synthetic",
+            revision_id="1", supersedes_id=supersedes,
+        )
+        if kind is not None:
+            kwargs["event_time_kind"] = kind
+>       return FactRecord(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for FactRecord
+E       event_time_kind
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='PREANNOUNCED_SCHEDULE', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:47: ValidationError
+__________________ test_p1_02_future_observation_still_leaks ___________________
+
+    def test_p1_02_future_observation_still_leaks():
+        # A future historical observation (price bar) is still FUTURE_EVENT.
+>       fut = fact("FF", avail="2025-02-10T10:00:00Z",
+                   event="2025-02-20T21:00:00Z", kind="OBSERVATION")
+
+tests/unit/test_fix_r1.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rid = 'FF', asset = 'AAPL', field = 'eps', avail = '2025-02-10T10:00:00Z'
+ing = None, basis = 'EXACT', event = '2025-02-20T21:00:00Z'
+kind = 'OBSERVATION', supersedes = None
+
+    def fact(rid, asset="AAPL", field="eps", avail="2025-02-10T10:00:00Z",
+             ing=None, basis="EXACT", event=None, kind=None, supersedes=None):
+        kwargs = dict(
+            record_id=rid, asset_id=asset, field=field, value=1.0,
+            event_time=ts(event) if event else None,
+            available_at=ts(avail) if avail else None,
+            ingested_at=ts(ing) if ing else None,
+            availability_basis=basis, source_id="synthetic",
+            revision_id="1", supersedes_id=supersedes,
+        )
+        if kind is not None:
+            kwargs["event_time_kind"] = kind
+>       return FactRecord(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for FactRecord
+E       event_time_kind
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='OBSERVATION', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:47: ValidationError
+____________ test_p1_02_unknown_kind_future_event_is_indeterminate _____________
+
+    def test_p1_02_unknown_kind_future_event_is_indeterminate():
+        # Kind explicitly UNKNOWN: cannot tell observation from schedule, so
+        # a future event_time is INDETERMINATE, never CLEAN and never LEAK.
+>       unk = fact("FU", avail="2025-02-10T10:00:00Z",
+                   event="2025-02-20T21:00:00Z", kind="UNKNOWN")
+
+tests/unit/test_fix_r1.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rid = 'FU', asset = 'AAPL', field = 'eps', avail = '2025-02-10T10:00:00Z'
+ing = None, basis = 'EXACT', event = '2025-02-20T21:00:00Z', kind = 'UNKNOWN'
+supersedes = None
+
+    def fact(rid, asset="AAPL", field="eps", avail="2025-02-10T10:00:00Z",
+             ing=None, basis="EXACT", event=None, kind=None, supersedes=None):
+        kwargs = dict(
+            record_id=rid, asset_id=asset, field=field, value=1.0,
+            event_time=ts(event) if event else None,
+            available_at=ts(avail) if avail else None,
+            ingested_at=ts(ing) if ing else None,
+            availability_basis=basis, source_id="synthetic",
+            revision_id="1", supersedes_id=supersedes,
+        )
+        if kind is not None:
+            kwargs["event_time_kind"] = kind
+>       return FactRecord(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for FactRecord
+E       event_time_kind
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='UNKNOWN', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:47: ValidationError
+___________ test_p1_02_schedule_announced_after_decision_still_leaks ___________
+
+    def test_p1_02_schedule_announced_after_decision_still_leaks():
+        # A schedule is only usable if the announcement itself was available
+        # before the decision: available_at after cutoff -> LEAK.
+>       late = fact("FL", avail="2025-02-14T10:00:00Z",
+                    event="2025-02-20T21:00:00Z", kind="PREANNOUNCED_SCHEDULE")
+
+tests/unit/test_fix_r1.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rid = 'FL', asset = 'AAPL', field = 'eps', avail = '2025-02-14T10:00:00Z'
+ing = None, basis = 'EXACT', event = '2025-02-20T21:00:00Z'
+kind = 'PREANNOUNCED_SCHEDULE', supersedes = None
+
+    def fact(rid, asset="AAPL", field="eps", avail="2025-02-10T10:00:00Z",
+             ing=None, basis="EXACT", event=None, kind=None, supersedes=None):
+        kwargs = dict(
+            record_id=rid, asset_id=asset, field=field, value=1.0,
+            event_time=ts(event) if event else None,
+            available_at=ts(avail) if avail else None,
+            ingested_at=ts(ing) if ing else None,
+            availability_basis=basis, source_id="synthetic",
+            revision_id="1", supersedes_id=supersedes,
+        )
+        if kind is not None:
+            kwargs["event_time_kind"] = kind
+>       return FactRecord(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for FactRecord
+E       event_time_kind
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='PREANNOUNCED_SCHEDULE', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:47: ValidationError
+________________ test_p1_03_cross_asset_wrong_consumer_is_leak _________________
+
+    def test_p1_03_cross_asset_wrong_consumer_is_leak():
+        # GPT's constructed case: decision AAPL, cross_asset feature over U1,
+        # source MSFT (legitimate cross-asset source) but consumer_asset_id
+        # MSFT — an MSFT consumer's lineage attached to an AAPL decision.
+        msft = fact("FM", asset="MSFT", avail="2025-02-10T10:00:00Z")
+>       b = Bundle(facts=[msft, CLOSE], decisions=[dec(universe="U1")],
+                   manifest=XSTD, lineage=_xrows("FM", consumer="MSFT"),
+                   universe_members={"U1": ["AAPL", "MSFT"]})
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for Bundle
+E       universe_members
+E         Extra inputs are not permitted [type=extra_forbidden, input_value={'U1': ['AAPL', 'MSFT']}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:180: ValidationError
+____________ test_p1_03_cross_asset_right_consumer_member_is_clean _____________
+
+    def test_p1_03_cross_asset_right_consumer_member_is_clean():
+        msft = fact("FM", asset="MSFT", avail="2025-02-10T10:00:00Z")
+>       b = Bundle(facts=[msft, CLOSE], decisions=[dec(universe="U1")],
+                   manifest=XSTD, lineage=_xrows("FM", consumer="AAPL"),
+                   universe_members={"U1": ["AAPL", "MSFT"]})
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for Bundle
+E       universe_members
+E         Extra inputs are not permitted [type=extra_forbidden, input_value={'U1': ['AAPL', 'MSFT']}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:190: ValidationError
+_______________ test_p2_01_cross_asset_nonmember_is_cross_entity _______________
+
+    def test_p2_01_cross_asset_nonmember_is_cross_entity():
+        msft = fact("FM", asset="MSFT", avail="2025-02-10T10:00:00Z")
+>       b = Bundle(facts=[msft, CLOSE], decisions=[dec(universe="U1")],
+                   manifest=XSTD, lineage=_xrows("FM", consumer="AAPL"),
+                   universe_members={"U1": ["AAPL", "GOOGL"]})
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for Bundle
+E       universe_members
+E         Extra inputs are not permitted [type=extra_forbidden, input_value={'U1': ['AAPL', 'GOOGL']}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:202: ValidationError
+_________ test_p2_01_cross_asset_without_member_list_is_indeterminate __________
+
+    def test_p2_01_cross_asset_without_member_list_is_indeterminate():
+        # No member list supplied: membership cannot be verified, so the
+        # decision is INDETERMINATE with an explicit unverified warning,
+        # never silently CLEAN.
+        msft = fact("FM", asset="MSFT", avail="2025-02-10T10:00:00Z")
+        b = Bundle(facts=[msft, CLOSE], decisions=[dec(universe="U1")],
+                   manifest=XSTD, lineage=_xrows("FM", consumer="AAPL"))
+        res = core_audit(b).decisions[0]
+>       assert res.status == "INDETERMINATE"
+E       AssertionError: assert 'LEAK' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + LEAK
+
+tests/unit/test_fix_r1.py:218: AssertionError
+___________ test_p2_02_missing_dependency_branch_is_missing_lineage ____________
+
+    def test_p2_02_missing_dependency_branch_is_missing_lineage():
+        # pe_ttm depends on market.close AND eps_ttm(fundamentals.eps); a
+        # lineage set covering only the eps branch leaves the close branch
+        # unverified -> MISSING_LINEAGE (INDETERMINATE), never CLEAN.
+        eps = fact("FE", avail="2025-02-10T10:00:00Z")
+        rows = [
+            LineageRow(decision_id="D1", feature_id="eps_ttm", source_record_id="FE",
+                       consumer_asset_id="AAPL", dependency_role="fundamental_input"),
+            LineageRow(decision_id="D1", feature_id="pe_ttm", source_record_id="FE",
+                       consumer_asset_id="AAPL", dependency_role="fundamental_input"),
+        ]
+        b = Bundle(facts=[eps, CLOSE], decisions=[dec()], manifest=STD, lineage=rows)
+        res = core_audit(b).decisions[0]
+>       assert res.status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r1.py:237: AssertionError
+_______________ test_p1_01_streamlit_config_disables_usage_stats _______________
+
+    def test_p1_01_streamlit_config_disables_usage_stats():
+        config_path = REPO_ROOT / ".streamlit" / "config.toml"
+>       assert config_path.is_file(), "missing .streamlit/config.toml"
+E       AssertionError: missing .streamlit/config.toml
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/home/hatch/workspace/p045-establishment/P045-asof-fence/.streamlit/config.toml').is_file
+
+tests/unit/test_fix_r1.py:255: AssertionError
+____________ test_p2_03_uploaded_temp_files_are_deleted_after_load _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_p2_03_uploaded_temp_files0')
+
+    def test_p2_03_uploaded_temp_files_are_deleted_after_load(tmp_path):
+>       from asoffence.ui.app import load_uploaded_bundle
+E       ImportError: cannot import name 'load_uploaded_bundle' from 'asoffence.ui.app' (/home/hatch/workspace/p045-establishment/P045-asof-fence/src/asoffence/ui/app.py)
+
+tests/unit/test_fix_r1.py:298: ImportError
+_____________________ test_oracle_parity_fix_r1_scenarios ______________________
+
+    def test_oracle_parity_fix_r1_scenarios():
+>       sched = fact("FS", avail="2025-02-10T10:00:00Z",
+                     event="2025-02-20T21:00:00Z", kind="PREANNOUNCED_SCHEDULE")
+
+tests/unit/test_fix_r1.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rid = 'FS', asset = 'AAPL', field = 'eps', avail = '2025-02-10T10:00:00Z'
+ing = None, basis = 'EXACT', event = '2025-02-20T21:00:00Z'
+kind = 'PREANNOUNCED_SCHEDULE', supersedes = None
+
+    def fact(rid, asset="AAPL", field="eps", avail="2025-02-10T10:00:00Z",
+             ing=None, basis="EXACT", event=None, kind=None, supersedes=None):
+        kwargs = dict(
+            record_id=rid, asset_id=asset, field=field, value=1.0,
+            event_time=ts(event) if event else None,
+            available_at=ts(avail) if avail else None,
+            ingested_at=ts(ing) if ing else None,
+            availability_basis=basis, source_id="synthetic",
+            revision_id="1", supersedes_id=supersedes,
+        )
+        if kind is not None:
+            kwargs["event_time_kind"] = kind
+>       return FactRecord(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for FactRecord
+E       event_time_kind
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='PREANNOUNCED_SCHEDULE', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r1.py:47: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r1.py::test_p1_02_preannounced_schedule_is_not_future_event
+FAILED tests/unit/test_fix_r1.py::test_p1_02_future_observation_still_leaks
+FAILED tests/unit/test_fix_r1.py::test_p1_02_unknown_kind_future_event_is_indeterminate
+FAILED tests/unit/test_fix_r1.py::test_p1_02_schedule_announced_after_decision_still_leaks
+FAILED tests/unit/test_fix_r1.py::test_p1_03_cross_asset_wrong_consumer_is_leak
+FAILED tests/unit/test_fix_r1.py::test_p1_03_cross_asset_right_consumer_member_is_clean
+FAILED tests/unit/test_fix_r1.py::test_p2_01_cross_asset_nonmember_is_cross_entity
+FAILED tests/unit/test_fix_r1.py::test_p2_01_cross_asset_without_member_list_is_indeterminate
+FAILED tests/unit/test_fix_r1.py::test_p2_02_missing_dependency_branch_is_missing_lineage
+FAILED tests/unit/test_fix_r1.py::test_p1_01_streamlit_config_disables_usage_stats
+FAILED tests/unit/test_fix_r1.py::test_p2_03_uploaded_temp_files_are_deleted_after_load
+FAILED tests/unit/test_fix_r1.py::test_oracle_parity_fix_r1_scenarios - pydan...

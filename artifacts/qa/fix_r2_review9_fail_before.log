@@ -1,0 +1,128 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+___________ test_review9_p1_01_exclude_field_subclass_keeps_evidence ___________
+
+    def test_review9_p1_01_exclude_field_subclass_keeps_evidence():
+        from pydantic import Field
+    
+        from asoffence.core.models import LineageRow
+    
+        class ExportRow(LineageRow):
+            source_node_id: str | None = Field(None, exclude=True)
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = "wrong"
+        b = Bundle(**raw)
+        assert core_audit(b).decisions[0].status == "INDETERMINATE"
+        b.lineage[0] = ExportRow(**raw["lineage"][0])
+        assert b.lineage[0].source_node_id == "wrong"
+>       assert core_audit(b).decisions[0].status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1752: AssertionError
+________ test_review9_p1_01b_exclude_field_fact_subclass_keeps_evidence ________
+
+    def test_review9_p1_01b_exclude_field_fact_subclass_keeps_evidence():
+        from pydantic import Field
+    
+        from asoffence.core.models import FactRecord
+    
+        class ExportFact(FactRecord):
+            event_time: object = Field(None, exclude=True)
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["event_time"] = "2025-02-14T00:00:00Z"
+        b = Bundle(**raw)
+        assert core_audit(b).decisions[0].status == "LEAK"
+>       b.facts[0] = ExportFact(**raw["facts"][0])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:1767: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/models.py:293: in _tz_aware
+    return _require_tz(v, "timestamp")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = '2025-02-14T00:00:00Z', field_name = 'timestamp'
+
+    def _require_tz(value: datetime | None, field_name: str) -> datetime | None:
+        if value is None:
+            return value
+>       if value.tzinfo is None:
+           ^^^^^^^^^^^^
+E       AttributeError: 'str' object has no attribute 'tzinfo'
+
+src/asoffence/core/models.py:79: AttributeError
+_______________ test_review9_p1_02_model_copy_update_revalidated _______________
+
+    def test_review9_p1_02_model_copy_update_revalidated():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["ingested_at"] = "2025-02-13T21:00:00Z"
+        b = Bundle(**raw)
+        b.decisions[0] = b.decisions[0].model_copy(
+            update={"visibility_mode": "OBSERVED"}
+        )
+>       assert core_audit(b).decisions[0].status == "LEAK"
+E       AssertionError: assert 'CLEAN' == 'LEAK'
+E         
+E         - LEAK
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1778: AssertionError
+_________________ test_review9_p2_01_oracle_schema_alias_rules _________________
+
+    def test_review9_p2_01_oracle_schema_alias_rules():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["schema"] = None
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1795: Failed
+____________________ test_review9_p2_02_oracle_field_types _____________________
+
+    def test_review9_p2_02_oracle_field_types():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["nodes"][0]["op"] = 7
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1812: Failed
+___________ test_review9_p2_03_window_only_violation_names_no_record ___________
+
+    def test_review9_p2_03_window_only_violation_names_no_record():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        other = dict(raw["facts"][0], record_id="X")
+        raw["facts"].append(other)
+        raw["agent_accesses"] = [{
+            "decision_id": "D1", "agent_id": "a", "tool_name": "t",
+            "source_id": "synthetic",
+            "requested_at": "2025-02-13T19:00:00Z",
+            "returned_at": "2025-02-13T19:00:00Z",
+            "requested_window_end": "2025-02-13T21:00:00Z",
+            "record_ids": ["X", "EA"],
+        }]
+        result = core_audit(Bundle(**raw))
+        agent_findings = [
+            f for f in result.decisions[0].findings
+            if f.violation_class == "AGENT_WINDOW_MISMATCH"
+        ]
+>       assert agent_findings and agent_findings[0].record_id is None
+E       AssertionError: assert ([Finding(violation_class='AGENT_WINDOW_MISMATCH', record_id='X', feature_id=None, witness_path=[], detail='agent access crosses the decision time')] and 'X' is None)
+E        +  where 'X' = Finding(violation_class='AGENT_WINDOW_MISMATCH', record_id='X', feature_id=None, witness_path=[], detail='agent access crosses the decision time').record_id
+
+tests/unit/test_fix_r2.py:1841: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review9_p1_01_exclude_field_subclass_keeps_evidence
+FAILED tests/unit/test_fix_r2.py::test_review9_p1_01b_exclude_field_fact_subclass_keeps_evidence
+FAILED tests/unit/test_fix_r2.py::test_review9_p1_02_model_copy_update_revalidated
+FAILED tests/unit/test_fix_r2.py::test_review9_p2_01_oracle_schema_alias_rules
+FAILED tests/unit/test_fix_r2.py::test_review9_p2_02_oracle_field_types - Fai...
+FAILED tests/unit/test_fix_r2.py::test_review9_p2_03_window_only_violation_names_no_record

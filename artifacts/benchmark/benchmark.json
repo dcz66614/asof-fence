@@ -1,0 +1,27 @@
+{
+  "environment": {
+    "cpus": 4,
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "peak_rss_mb": 1018.3,
+  "summary": {
+    "CLEAN": 0,
+    "INDETERMINATE": 150,
+    "LEAK": 1850,
+    "REPLAY_ONLY": 0
+  },
+  "target_met": true,
+  "target_s": 10.0,
+  "timings_s": {
+    "audit_bundle": 6.652,
+    "build_workload": 7.548,
+    "total": 14.2
+  },
+  "workload": {
+    "decisions": 2000,
+    "facts": 100000,
+    "feature_nodes": 100,
+    "lineage_edges": 500000
+  }
+}

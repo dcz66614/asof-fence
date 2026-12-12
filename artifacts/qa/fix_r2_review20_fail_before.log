@@ -1,0 +1,135 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_review20_p1_01_stale_graph_rebuilt ____________________
+
+    def test_review20_p1_01_stale_graph_rebuilt():
+        from asoffence.core.classify import audit_lineage
+        from asoffence.core.graph import build_feature_graph
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        g = build_feature_graph(b.manifest)
+        b.manifest.nodes.append(FeatureNode(feature_id="b.eps", kind="source"))
+        b.manifest.nodes[1].parents.append("b.eps")
+        findings, reasons = audit_lineage(b, g, b.decisions[0])
+>       assert "MISSING_LINEAGE:f:b.eps" in reasons
+E       AssertionError: assert 'MISSING_LINEAGE:f:b.eps' in []
+
+tests/unit/test_fix_r2.py:2784: AssertionError
+____________ test_review20_p1_02_duplicate_records_rejected_direct _____________
+
+    def test_review20_p1_02_duplicate_records_rejected_direct():
+        import pytest
+    
+        from asoffence.core.classify import audit_lineage
+        from asoffence.core.graph import build_feature_graph
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T21:00:00Z"))
+        b.facts.append(Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z")).facts[0])
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2795: Failed
+____________ test_review20_p2_01_validate_bundle_never_raises_sweep ____________
+
+    def test_review20_p2_01_validate_bundle_never_raises_sweep():
+        from asoffence.core.validate import validate_bundle
+    
+        base = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        bad_values = [None, [], {}, 7, "x", 1.5, True]
+        models = {
+            "facts": base.facts[0],
+            "decisions": base.decisions[0],
+            "lineage": base.lineage[0],
+        }
+        for collection, item in models.items():
+            for field_name in type(item).model_fields:
+                for bad in bad_values:
+                    mutated = base.model_copy(deep=True)
+                    items = list(getattr(mutated, collection))
+                    items[0] = items[0].model_copy(update={field_name: bad})
+                    setattr(mutated, collection, items)
+>                   result = validate_bundle(mutated)  # must not raise
+                             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:2816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/validate.py:292: in validate_bundle
+    r for r, c in Counter(record_ids).items() if c > 1
+                  ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/collections/__init__.py:607: in __init__
+    self.update(iterable, **kwds)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Counter(), iterable = [[]], kwds = {}
+
+    def update(self, iterable=None, /, **kwds):
+        '''Like dict.update() but add counts instead of replacing them.
+    
+        Source can be an iterable, a dictionary, or another Counter instance.
+    
+        >>> c = Counter('which')
+        >>> c.update('witch')           # add elements from another iterable
+        >>> d = Counter('watch')
+        >>> c.update(d)                 # add elements from another counter
+        >>> c['h']                      # four 'h' in which, witch, and watch
+        4
+    
+        '''
+        # The regular dict.update() operation makes no sense here because the
+        # replace behavior results in some of the original untouched counts
+        # being mixed-in with all of the other counts for a mismash that
+        # doesn't have a straight-forward interpretation in most counting
+        # contexts.  Instead, we implement straight-addition.  Both the inputs
+        # and outputs are allowed to contain zero and negative counts.
+    
+        if iterable is not None:
+            if isinstance(iterable, _collections_abc.Mapping):
+                if self:
+                    self_get = self.get
+                    for elem, count in iterable.items():
+                        self[elem] = count + self_get(elem, 0)
+                else:
+                    # fast path when counter is empty
+                    super().update(iterable)
+            else:
+>               _count_elements(self, iterable)
+E               TypeError: unhashable type: 'list'
+
+/usr/lib/python3.12/collections/__init__.py:699: TypeError
+__________________ test_review20_p2_02_graph_node_field_types __________________
+
+    def test_review20_p2_02_graph_node_field_types():
+        import pytest
+    
+        from asoffence.core.graph import build_feature_graph
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        for update in ({"window": True}, {"window": 1.5}, {"kind": "other"},
+                       {"scope": "cross_asset"}, {"window": "3"}, {"op": []}):
+            manifest = b.manifest.model_copy(deep=True)
+            manifest.nodes[1] = manifest.nodes[1].model_copy(update=update)
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2845: Failed
+________________ test_review20_p2_03_resolver_fact_identifiers _________________
+
+    def test_review20_p2_03_resolver_fact_identifiers():
+        import pytest
+    
+        from asoffence.core.visibility import VisibleResolver
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        for update in ({"record_id": None}, {"record_id": b"EA"},
+                       {"period_start": 42}):
+            fact = b.facts[0].model_copy(update=update)
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2858: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review20_p1_01_stale_graph_rebuilt - A...
+FAILED tests/unit/test_fix_r2.py::test_review20_p1_02_duplicate_records_rejected_direct
+FAILED tests/unit/test_fix_r2.py::test_review20_p2_01_validate_bundle_never_raises_sweep
+FAILED tests/unit/test_fix_r2.py::test_review20_p2_02_graph_node_field_types
+FAILED tests/unit/test_fix_r2.py::test_review20_p2_03_resolver_fact_identifiers

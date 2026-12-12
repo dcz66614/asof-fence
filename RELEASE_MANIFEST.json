@@ -1,0 +1,59 @@
+{
+ "caveats": [
+  "FIX-R2 (2026-12-12) closed GPT R2 FAIL (1 P1 / 5 P2): lineage rows bind to concrete DAG source nodes (additive optional source_node_id column; schema stays asoffence.lineage/1) with per-node branch coverage and node-targeted BFS witnesses; ambiguous or contradictory bindings are LINEAGE_SOURCE_UNRESOLVED (INDETERMINATE) and cover nothing; the oracle implements the same contract independently. UNKNOWN availability no longer hides established asset violations (CROSS_ENTITY reported alongside UNKNOWN_AVAILABILITY). README AF-B/AF-C preset mapping corrected to match presets.py. Record-level event_time_kind documented in ADR-001; dev commands use uv sync --frozen --all-extras (frozen spec files unchanged; in-repo docs carry the correction). Release files label code / review-pack generation / freeze commits distinctly (FIX-R2-06).",
+  "Independent Astra review of FIX-R2 ran 25 rounds (rounds 1-24 FAIL with findings fixed and regression-tested in tests/unit/test_fix_r2.py, 153 tests, each with fail-before evidence in artifacts/qa/fix_r2*_fail_before.log; round 25 PASS 0/0/0/0). Themes: audit-boundary revalidation against mutation/subclass/container escapes, input-integrity contracts (CSV/JSONL/Parquet strictness, core/oracle timestamp-grammar parity), oracle raw-input validation completeness, report-consumer integrity, UI stale-state handling. Full record: FIX_R2_REVIEW.md.",
+  "find_minimal_witness takes (graph, feature_id, record_id, source_node_id) \u2014 the bound source node, not the record's field (FIX-R2); the plan 5.2 (graph, finding) form cannot recompute the binding.",
+  "CLI --mode accepts lowercase public/observed per frozen contract 5.4. CLI gained --universes (JSON universe member lists).",
+  "Benchmark target applies to the audit engine run; workload construction is test-harness overhead, reported separately. Benchmark exits nonzero when the 10 s target is missed.",
+  "uv sync --frozen alone does not install dev tools (dev extra); gates need --all-extras. See FINAL_QA.md.",
+  "FINAL_QA.md keeps the T015, FIX-T013 and FIX-R1 records as history; current numbers are its FIX-R2 section and this manifest.",
+  "R1 and R2 freezes preserved at coordinator 00_history/R1/ and 00_history/R2/ (git tags r1-freeze, r2-freeze)."
+ ],
+ "commits": {
+  "code_commit": "232b554d82ccce14b896efbc5d4fa540c151817c",
+  "freeze_commit": null,
+  "note": "code_commit is the last commit touching src/tests/scripts/docs/examples/pyproject.toml/uv.lock. review_pack_generation_commit (the evidence commit the review pack was generated from) and the freeze commit are recorded in REVIEW_INDEX.md headers and FREEZE.md (coordinator dir); the freeze commit contains this manifest, so it cannot carry its own hash.",
+  "review_pack_generation_commit": "e50ea9cc58deb8aeb8496af350ca18b6ef2956d0"
+ },
+ "gates": {
+  "benchmark": {
+   "audit_s": 6.652,
+   "build_s": 7.548,
+   "note": "Measured 2026-12-12 on a shared VM at load 2.76; same-day runs measured 5.200-9.955 s audit, heavily contended runs 11.3-17.0 s with workload build inflated to 10.5-15.0 s (machine contention; workload build is engine-independent). benchmark_p045.py exits nonzero when the target is missed.",
+   "peak_rss_mb": 1018.3,
+   "summary": {
+    "CLEAN": 0,
+    "INDETERMINATE": 150,
+    "LEAK": 1850,
+    "REPLAY_ONLY": 0
+   },
+   "target_met": true,
+   "target_s": 10.0,
+   "total_s": 14.2,
+   "workload": "100000 facts / 2000 decisions / 100 nodes / 500000 edges"
+  },
+  "demos": {
+   "AF-A": "LEAK",
+   "AF-B": "LEAK",
+   "AF-C": "LEAK",
+   "AF-D": "LEAK",
+   "AF-E": "LEAK",
+   "AF-F": "CLEAN"
+  },
+  "mypy": "pass (24 source files)",
+  "oracle_parity": "100% (60 cases + 6 presets)",
+  "property_tests": "1000 fixed-seed cases (seed 20261210), all pass",
+  "pytest": "276 passed",
+  "repro_self_test": "60 cases, 50 leaks / 10 clean, 0 failures",
+  "ruff": "pass",
+  "security_tests": "5 passed + telemetry config/AppTest network-gate tests in test_fix_r1.py",
+  "third_party_notices": "53 packages, 0 UNKNOWN licenses",
+  "ui_smoke": "HTTP 200 in 1.5 s (localhost-only, gatherUsageStats=false verified)"
+ },
+ "license": "MIT",
+ "name": "AsOfFence",
+ "note": "This manifest supersedes the FIX-R1 one: pytest 120 -> 276. Per-file identity is SHA256SUMS (regenerated at freeze); the freeze commit hash and the source-zip SHA-256 are recorded in FREEZE.md (coordinator dir) and in the Drive archive record.",
+ "project": "P045",
+ "spec_version": "1.0.0",
+ "version": "1.0.0"
+}

@@ -1,0 +1,480 @@
+FFFFFFFF..FF.FFFF                                                        [100%]
+=================================== FAILURES ===================================
+________ test_p1_r2_01_gpt_counterexample_ambiguous_lineage_never_clean ________
+
+    def test_p1_r2_01_gpt_counterexample_ambiguous_lineage_never_clean():
+        # GPT's exact counterexample: combined_eps depends on vendor_a.eps and
+        # vendor_b.eps; lineage supplies only EA (field "eps") with no
+        # source_node_id. The row cannot prove which branch it covers, so the
+        # verdict must be INDETERMINATE — never CLEAN.
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+            row("combined_eps", "EA"),
+            row("pe_combined", "EA"),
+            row("pe_combined", "FC", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+>       assert res.status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:133: AssertionError
+_______ test_p1_r2_01_only_vendor_a_bound_leaves_vendor_b_branch_missing _______
+
+    def test_p1_r2_01_only_vendor_a_bound_leaves_vendor_b_branch_missing():
+        # Regression (a): explicit binding to vendor_a.eps covers that branch
+        # only; vendor_b.eps has no lineage evidence -> INDETERMINATE.
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="vendor_a.eps"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'vendor_a.eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+____________ test_p1_r2_01_both_branches_bound_and_timely_is_clean _____________
+
+    def test_p1_r2_01_both_branches_bound_and_timely_is_clean():
+        # Regression (b): both source nodes bound, both records timely -> CLEAN.
+        b = Bundle(facts=[EA, EB, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="vendor_a.eps"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("combined_eps", "EB", node="vendor_b.eps"),
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "EB", node="vendor_b.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'vendor_a.eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+_________ test_p1_r2_01_vendor_b_late_witness_passes_through_vendor_b __________
+
+    def test_p1_r2_01_vendor_b_late_witness_passes_through_vendor_b():
+        # Regression (c): vendor B's late record is judged on its own timing and
+        # its witness path goes through vendor_b.eps, never vendor_a.eps.
+        b = Bundle(facts=[EA, EB_LATE, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="vendor_a.eps"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("combined_eps", "EBL", node="vendor_b.eps"),
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "EBL", node="vendor_b.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'vendor_a.eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+_______________ test_p1_r2_01_unknown_source_node_is_unresolved ________________
+
+    def test_p1_r2_01_unknown_source_node_is_unresolved():
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="vendor_c.eps"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'vendor_c.eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_c.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+______________ test_p1_r2_01_feature_node_as_source_is_unresolved ______________
+
+    def test_p1_r2_01_feature_node_as_source_is_unresolved():
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="combined_eps"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'combined_eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='combined_eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+_____________ test_p1_r2_01_unreachable_source_node_is_unresolved ______________
+
+    def test_p1_r2_01_unreachable_source_node_is_unresolved():
+        # market.close exists and is a source node, but it is not reachable
+        # from combined_eps (and does not provide field "eps").
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="market.close"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'market.close'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='market.close', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+______________ test_p1_r2_01_field_mismatch_binding_is_unresolved ______________
+
+    def test_p1_r2_01_field_mismatch_binding_is_unresolved():
+        # FC has field "close"; binding it to vendor_b.eps contradicts the record.
+        b = Bundle(facts=[EA, EB, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>           row("combined_eps", "EA", node="vendor_a.eps"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            row("combined_eps", "EB", node="vendor_b.eps"),
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "EB", node="vendor_b.eps"),
+            row("pe_combined", "FC", node="vendor_b.eps", role="market_input"),
+        ])
+
+tests/unit/test_fix_r2.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'vendor_a.eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+____________ test_p2_r2_01_unknown_availability_keeps_cross_entity _____________
+
+    def test_p2_r2_01_unknown_availability_keeps_cross_entity():
+        # GPT's constructed case: decision AAPL, cross_asset feature, universe
+        # U1 = {AAPL}, fact MSFT, consumer MSFT, availability UNKNOWN. The
+        # consumer violation is deterministic and must be reported.
+        fx = fact("FX", asset="MSFT", avail=None, basis="UNKNOWN")
+        b = Bundle(
+            facts=[fx, FC], decisions=[dec(universe="U1")], manifest=XSTD,
+            universe_members={"U1": ["AAPL"]},
+            lineage=[
+                row("eps_ttm", "FX", consumer="MSFT"),
+                row("x_eps", "FX", consumer="MSFT", role="cross_input"),
+                row("pe_ttm", "FX", consumer="MSFT"),
+                row("pe_ttm", "FC", role="market_input"),
+            ],
+        )
+        res = core_audit(b).decisions[0]
+>       assert res.status == "LEAK"
+E       AssertionError: assert 'INDETERMINATE' == 'LEAK'
+E         
+E         - LEAK
+E         + INDETERMINATE
+
+tests/unit/test_fix_r2.py:297: AssertionError
+_____________ test_p2_r2_01_unknown_same_asset_wrong_asset_source ______________
+
+    def test_p2_r2_01_unknown_same_asset_wrong_asset_source():
+        fx = fact("FX", asset="MSFT", avail=None, basis="UNKNOWN")
+        b = Bundle(facts=[fx, FC], decisions=[dec()], manifest=STD, lineage=[
+            row("eps_ttm", "FX"),
+            row("pe_ttm", "FX"),
+            row("pe_ttm", "FC", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+>       assert res.status == "LEAK"
+E       AssertionError: assert 'INDETERMINATE' == 'LEAK'
+E         
+E         - LEAK
+E         + INDETERMINATE
+
+tests/unit/test_fix_r2.py:310: AssertionError
+__________ test_p2_r2_01_observed_missing_ingested_keeps_cross_entity __________
+
+    def test_p2_r2_01_observed_missing_ingested_keeps_cross_entity():
+        # eff is None in OBSERVED mode without ingested_at: the deterministic
+        # consumer check must still run.
+        f0 = fact("F0", avail="2025-02-10T10:00:00Z", ing=None)
+        fc = fact("FC", field="close", avail="2025-02-13T10:00:00Z",
+                  ing="2025-02-13T10:01:00Z", event="2025-02-13T11:00:00Z")
+        b = Bundle(facts=[f0, fc], decisions=[dec(mode="OBSERVED")], manifest=STD,
+                   lineage=[
+                       row("eps_ttm", "F0", consumer="MSFT"),
+                       row("pe_ttm", "F0", consumer="MSFT"),
+                       row("pe_ttm", "FC", role="market_input"),
+                   ])
+        res = core_audit(b).decisions[0]
+>       assert res.status == "LEAK"
+E       AssertionError: assert 'INDETERMINATE' == 'LEAK'
+E         
+E         - LEAK
+E         + INDETERMINATE
+
+tests/unit/test_fix_r2.py:342: AssertionError
+_______________ test_lineage_csv_with_and_without_source_node_id _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-25/test_lineage_csv_with_and_with0')
+
+    def test_lineage_csv_with_and_without_source_node_id(tmp_path: Path):
+        with_col = tmp_path / "lineage_node.csv"
+        with with_col.open("w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["decision_id", "feature_id", "source_record_id",
+                        "consumer_asset_id", "dependency_role", "source_node_id"])
+            w.writerow(["D1", "combined_eps", "EA", "AAPL", "fundamental_input",
+                        "vendor_a.eps"])
+            w.writerow(["D1", "combined_eps", "EB", "AAPL", "fundamental_input", ""])
+>       rows = read_lineage(with_col)
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:358: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/io/lineage_reader.py:15: in read_lineage
+    return read_lineage_csv(path)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-25/test_lineage_csv_with_and_with0/lineage_node.csv')
+
+    def read_lineage_csv(path: str | Path) -> list[LineageRow]:
+>       return [LineageRow(**clean_row(r)) for r in _read_csv_rows(path)]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+src/asoffence/io/csv_reader.py:39: ValidationError
+____________________ test_lineage_jsonl_with_source_node_id ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-25/test_lineage_jsonl_with_source0')
+
+    def test_lineage_jsonl_with_source_node_id(tmp_path: Path):
+        path = tmp_path / "lineage.jsonl"
+        path.write_text(json.dumps({
+            "decision_id": "D1", "feature_id": "combined_eps",
+            "source_record_id": "EA", "consumer_asset_id": "AAPL",
+            "dependency_role": "fundamental_input",
+            "source_node_id": "vendor_a.eps",
+        }) + "\n")
+>       rows = read_lineage(path)
+               ^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/io/lineage_reader.py:17: in read_lineage
+    return read_lineage_jsonl(path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-25/test_lineage_jsonl_with_source0/lineage.jsonl')
+
+    def read_lineage_jsonl(path: str | Path) -> list[LineageRow]:
+>       return [LineageRow(**obj) for obj in _read_jsonl(path)]
+                ^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+src/asoffence/io/json_reader.py:47: ValidationError
+__________________________ test_fix_r2_oracle_parity ___________________________
+
+    def test_fix_r2_oracle_parity():
+        scenarios = [
+            # ambiguous binding (GPT counterexample)
+            Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+                row("combined_eps", "EA"),
+                row("pe_combined", "EA"),
+                row("pe_combined", "FC", role="market_input"),
+            ]),
+            # only vendor A bound
+            Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+>               row("combined_eps", "EA", node="vendor_a.eps"),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                row("pe_combined", "EA", node="vendor_a.eps"),
+                row("pe_combined", "FC", node="market.close", role="market_input"),
+            ]),
+            # both bound, timely
+            Bundle(facts=[EA, EB, FC], decisions=[dec()], manifest=DUAL, lineage=[
+                row("combined_eps", "EA", node="vendor_a.eps"),
+                row("combined_eps", "EB", node="vendor_b.eps"),
+                row("pe_combined", "EA", node="vendor_a.eps"),
+                row("pe_combined", "EB", node="vendor_b.eps"),
+                row("pe_combined", "FC", node="market.close", role="market_input"),
+            ]),
+            # vendor B late
+            Bundle(facts=[EA, EB_LATE, FC], decisions=[dec()], manifest=DUAL, lineage=[
+                row("combined_eps", "EA", node="vendor_a.eps"),
+                row("combined_eps", "EBL", node="vendor_b.eps"),
+                row("pe_combined", "EA", node="vendor_a.eps"),
+                row("pe_combined", "EBL", node="vendor_b.eps"),
+                row("pe_combined", "FC", node="market.close", role="market_input"),
+            ]),
+            # invalid binding (unknown node)
+            Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+                row("combined_eps", "EA", node="vendor_c.eps"),
+                row("pe_combined", "EA", node="vendor_a.eps"),
+                row("pe_combined", "FC", node="market.close", role="market_input"),
+            ]),
+            # UNKNOWN availability hiding CROSS_ENTITY (GPT P2-R2-01 case)
+            Bundle(
+                facts=[fact("FX", asset="MSFT", avail=None, basis="UNKNOWN"), FC],
+                decisions=[dec(universe="U1")], manifest=XSTD,
+                universe_members={"U1": ["AAPL"]},
+                lineage=[
+                    row("eps_ttm", "FX", consumer="MSFT"),
+                    row("x_eps", "FX", consumer="MSFT", role="cross_input"),
+                    row("pe_ttm", "FX", consumer="MSFT"),
+                    row("pe_ttm", "FC", role="market_input"),
+                ],
+            ),
+            # UNKNOWN availability, clean asset side
+            Bundle(facts=[fact("FU", avail=None, basis="UNKNOWN"), FC],
+                   decisions=[dec()], manifest=STD, lineage=[
+                       row("eps_ttm", "FU"),
+                       row("pe_ttm", "FU"),
+                       row("pe_ttm", "FC", role="market_input"),
+                   ]),
+        ]
+
+tests/unit/test_fix_r2.py:414: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fid = 'combined_eps', rid = 'EA', consumer = 'AAPL', node = 'vendor_a.eps'
+role = 'fundamental_input'
+
+    def row(fid, rid, consumer="AAPL", node=None, role="fundamental_input"):
+        kwargs = {
+            "decision_id": "D1", "feature_id": fid, "source_record_id": rid,
+            "consumer_asset_id": consumer, "dependency_role": role,
+        }
+        if node is not None:
+            kwargs["source_node_id"] = node
+>       return LineageRow(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for LineageRow
+E       source_node_id
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='vendor_a.eps', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_fix_r2.py:80: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_gpt_counterexample_ambiguous_lineage_never_clean
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_only_vendor_a_bound_leaves_vendor_b_branch_missing
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_both_branches_bound_and_timely_is_clean
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_vendor_b_late_witness_passes_through_vendor_b
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_unknown_source_node_is_unresolved
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_feature_node_as_source_is_unresolved
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_unreachable_source_node_is_unresolved
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_field_mismatch_binding_is_unresolved
+FAILED tests/unit/test_fix_r2.py::test_p2_r2_01_unknown_availability_keeps_cross_entity
+FAILED tests/unit/test_fix_r2.py::test_p2_r2_01_unknown_same_asset_wrong_asset_source
+FAILED tests/unit/test_fix_r2.py::test_p2_r2_01_observed_missing_ingested_keeps_cross_entity
+FAILED tests/unit/test_fix_r2.py::test_lineage_csv_with_and_without_source_node_id
+FAILED tests/unit/test_fix_r2.py::test_lineage_jsonl_with_source_node_id - py...
+FAILED tests/unit/test_fix_r2.py::test_fix_r2_oracle_parity - pydantic_core._...

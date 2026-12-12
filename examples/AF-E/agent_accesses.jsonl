@@ -1,0 +1,1 @@
+{"decision_id":"D-AAPL-2025-02-13","agent_id":"fundamental_analyst","tool_name":"get_fundamentals","source_id":"demo_vendor","requested_at":"2025-02-13T19:58:00Z","returned_at":"2025-02-13T19:58:02Z","requested_window_start":"2024-01-01T00:00:00Z","requested_window_end":"2025-02-14T00:00:00Z","record_ids":["F-AAPL-Q4-2024"]}

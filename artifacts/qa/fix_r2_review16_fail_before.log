@@ -1,0 +1,122 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_review16_p1_01_core_iter_override_preserves_spelling ___________
+
+    def test_review16_p1_01_core_iter_override_preserves_spelling():
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.lineage[0] = b.lineage[0].model_copy(
+            update={"source_node_id": _IterLowerStr("A.EPS")}
+        )
+>       assert core_audit(b).decisions[0].status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2436: AssertionError
+_________ test_review16_p1_02_oracle_iter_override_preserves_spelling __________
+
+    def test_review16_p1_02_oracle_iter_override_preserves_spelling():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["lineage"][0]["source_node_id"] = _IterLowerStr("A.EPS")
+>       assert oracle_audit(raw)["decisions"][0]["status"] == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:2444: AssertionError
+_________________ test_review16_p1_03_report_witness_structure _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_review16_p1_03_report_wit0')
+
+    def test_review16_p1_03_report_witness_structure(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+        from asoffence.io.report_writer import build_report
+    
+        q = tmp_path / "r.json"
+        report = build_report(
+            core_audit(Bundle(**_raw_bundle_dict("2025-02-13T21:00:00Z"))), {}, {}
+        )
+        report["decisions"][0]["violations"][0]["witness_path"] = ["f", "f", "EA"]
+        q.write_text(json.dumps(report), encoding="utf-8")
+>       assert main(["report", str(q)]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x75e3fbcf5e40>(['report', '/tmp/pytest-of-root/pytest-2/test_review16_p1_03_report_wit0/r.json'])
+
+tests/unit/test_fix_r2.py:2459: AssertionError
+----------------------------- Captured stdout call -----------------------------
+# AsOfFence Audit Report — run-8cc87a370097
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-12T15:26:35Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+
+## Decisions
+
+### D1 — LEAK
+
+- Visible records at cutoff: 0
+- **AVAILABILITY_AFTER_CUTOFF** record `EA` feature `f` — effective availability is not before the decision time
+  - Witness: `f → f → EA`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.
+
+______________ test_review16_p2_01_ui_preset_failure_clears_state ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75e3fbd7b080>
+
+    def test_review16_p2_01_ui_preset_failure_clears_state(monkeypatch):
+        from streamlit.testing.v1 import AppTest
+    
+        app = AppTest.from_file(str(REPO_ROOT / "src" / "asoffence" / "ui" / "app.py"))
+        app.run()
+        app.selectbox[1].set_value("AF-F").run()
+        app.button[0].click().run()
+        assert "result" in app.session_state
+    
+        import asoffence.data.presets as presets_module
+    
+        def broken_preset(name):
+            raise ValueError("bad preset")
+    
+        monkeypatch.setattr(presets_module, "build_preset", broken_preset)
+        app.run()
+        assert not app.exception
+>       assert "result" not in app.session_state
+E       AssertionError: assert 'result' not in {'signature': ('Preset', 'AF-F', 'KEEP', '3d064c582485f143fb67fce661c0feafaba0ac7beafe778555457ed0851be893'), 'bundle'...sible_record_count=2)], summary={'LEAK': 0, 'CLEAN': 1, 'INDETERMINATE': 0, 'REPLAY_ONLY': 0}, validation_warnings=[])}
+E        +  where {'signature': ('Preset', 'AF-F', 'KEEP', '3d064c582485f143fb67fce661c0feafaba0ac7beafe778555457ed0851be893'), 'bundle'...sible_record_count=2)], summary={'LEAK': 0, 'CLEAN': 1, 'INDETERMINATE': 0, 'REPLAY_ONLY': 0}, validation_warnings=[])} = AppTest(\n    _script_path='/home/hatch/workspace/p045-establishment/P045-asof-fence/src/asoffence/ui/app.py',\n    defa... SpecialBlock(\n            type='event'\n        ),\n        3: SpecialBlock(\n            type='bottom'\n        )\n    }\n).session_state
+
+tests/unit/test_fix_r2.py:2490: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 15:26:36.214 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 15:26:36.495 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 15:26:36.503 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review16_p1_01_core_iter_override_preserves_spelling
+FAILED tests/unit/test_fix_r2.py::test_review16_p1_02_oracle_iter_override_preserves_spelling
+FAILED tests/unit/test_fix_r2.py::test_review16_p1_03_report_witness_structure
+FAILED tests/unit/test_fix_r2.py::test_review16_p2_01_ui_preset_failure_clears_state

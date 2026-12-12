@@ -1,0 +1,189 @@
+.........F.......FF..FFFFF.                                              [100%]
+=================================== FAILURES ===================================
+____________ test_p1_r2_01_source_node_feature_row_binds_to_itself _____________
+
+    def test_p1_r2_01_source_node_feature_row_binds_to_itself():
+        # Superseded by review P1-02 below: a source node is not a consuming
+        # feature endpoint. The core rejects the bundle at validation; the
+        # oracle (no validation layer) reports MISSING_LINEAGE. See
+        # test_review_p1_02_source_node_endpoint_rejected.
+        import pytest
+    
+        b = Bundle(facts=[EA], decisions=[dec()], manifest=DUAL, lineage=[
+            row("vendor_a.eps", "EA"),
+        ])
+>       with pytest.raises(ValueError, match="source node"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:277: Failed
+___________ test_review_p1_01_same_record_two_nodes_is_contradictory ___________
+
+    def test_review_p1_01_same_record_two_nodes_is_contradictory():
+        # One physical record bound to vendor_a.eps AND vendor_b.eps within one
+        # decision: at least one assertion is false, so every row for the
+        # record is unresolved and neither branch is covered.
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=DUAL, lineage=[
+            row("combined_eps", "EA", node="vendor_a.eps"),
+            row("combined_eps", "EA", node="vendor_b.eps"),
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "EA", node="vendor_b.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+>       assert res.status == "INDETERMINATE"
+E       AssertionError: assert 'CLEAN' == 'INDETERMINATE'
+E         
+E         - INDETERMINATE
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:480: AssertionError
+____________ test_review_p1_01_cross_feature_conflict_also_demoted _____________
+
+    def test_review_p1_01_cross_feature_conflict_also_demoted():
+        # combined_eps binds EA to vendor_a; pe_combined binds EA to vendor_b.
+        # Same decision, same record, two nodes -> contradictory.
+        b = Bundle(facts=[EA, EB, FC], decisions=[dec()], manifest=DUAL, lineage=[
+            row("combined_eps", "EA", node="vendor_a.eps"),
+            row("combined_eps", "EB", node="vendor_b.eps"),
+            row("pe_combined", "EA", node="vendor_b.eps"),
+            row("pe_combined", "EB", node="vendor_b.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+        assert res.status == "INDETERMINATE"
+        unresolved = [f for f in res.findings
+                      if f.violation_class == "LINEAGE_SOURCE_UNRESOLVED"]
+>       assert {f.record_id for f in unresolved} == {"EA"}
+E       AssertionError: assert set() == {'EA'}
+E         
+E         Extra items in the right set:
+E         'EA'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:507: AssertionError
+_______________ test_review_p1_02_source_node_endpoint_rejected ________________
+
+    def test_review_p1_02_source_node_endpoint_rejected():
+        # Zero-feature manifest + a lineage row on a source node: nothing was
+        # consumed by any feature, so CLEAN would be vacuous. The core
+        # rejects the bundle; the oracle reports MISSING_LINEAGE.
+        import pytest
+    
+        manifest = FeatureManifest(schema="asoffence.features/1",
+                                   nodes=[src("vendor_a.eps")])
+        b = Bundle(facts=[EA], decisions=[dec()], manifest=manifest, lineage=[
+            row("vendor_a.eps", "EA"),
+        ])
+>       with pytest.raises(ValueError, match="source node"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:567: Failed
+___________ test_review_p1_02_source_row_in_complete_bundle_rejected ___________
+
+    def test_review_p1_02_source_row_in_complete_bundle_rejected():
+        # A source-as-consumer row added to an otherwise complete bundle must
+        # not pass silently.
+        import pytest
+    
+        b = Bundle(facts=[EA, EB, FC], decisions=[dec()], manifest=DUAL, lineage=[
+            row("combined_eps", "EA", node="vendor_a.eps"),
+            row("combined_eps", "EB", node="vendor_b.eps"),
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "EB", node="vendor_b.eps"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+            row("vendor_a.eps", "EA"),
+        ])
+>       with pytest.raises(ValueError, match="source node"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:588: Failed
+_______ test_review_p1_03_unknown_availability_witness_keeps_bound_node ________
+
+    def test_review_p1_03_unknown_availability_witness_keeps_bound_node():
+        # A bound row's UNKNOWN_AVAILABILITY finding must carry the full DAG
+        # witness through the bound source node, like every other finding.
+        ub = fact("UB", avail=None, basis="UNKNOWN")
+        b = Bundle(facts=[EA, ub, FC], decisions=[dec()], manifest=DUAL, lineage=[
+            row("combined_eps", "EA", node="vendor_a.eps"),
+            row("combined_eps", "UB", node="vendor_b.eps", consumer="MSFT"),
+            row("pe_combined", "EA", node="vendor_a.eps"),
+            row("pe_combined", "UB", node="vendor_b.eps", consumer="MSFT"),
+            row("pe_combined", "FC", node="market.close", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+        assert res.status == "LEAK"  # consumer mismatch is deterministic
+        unknown = [f for f in res.findings
+                   if f.violation_class == "UNKNOWN_AVAILABILITY"]
+        witnesses = {f.feature_id: f.witness_path for f in unknown}
+>       assert witnesses["combined_eps"] == ["combined_eps", "vendor_b.eps", "UB"]
+E       AssertionError: assert ['combined_eps', 'UB'] == ['combined_ep..._b.eps', 'UB']
+E         
+E         At index 1 diff: 'UB' != 'vendor_b.eps'
+E         Right contains one more item: 'UB'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:610: AssertionError
+_____ test_review_p1_03_observed_missing_ingested_witness_keeps_bound_node _____
+
+    def test_review_p1_03_observed_missing_ingested_witness_keeps_bound_node():
+        ub = fact("UB", avail="2025-02-11T10:00:00Z", ing=None)
+        fc = fact("FC", field="close", avail="2025-02-13T10:00:00Z",
+                  ing="2025-02-13T10:01:00Z", event="2025-02-13T11:00:00Z")
+        ea = fact("EA", avail="2025-02-10T10:00:00Z", ing="2025-02-10T10:01:00Z")
+        b = Bundle(facts=[ea, ub, fc], decisions=[dec(mode="OBSERVED")],
+                   manifest=DUAL, lineage=[
+                       row("combined_eps", "EA", node="vendor_a.eps"),
+                       row("combined_eps", "UB", node="vendor_b.eps"),
+                       row("pe_combined", "EA", node="vendor_a.eps"),
+                       row("pe_combined", "UB", node="vendor_b.eps"),
+                       row("pe_combined", "FC", node="market.close",
+                           role="market_input"),
+                   ])
+        res = core_audit(b).decisions[0]
+        unknown = [f for f in res.findings
+                   if f.violation_class == "UNKNOWN_AVAILABILITY"]
+        witnesses = {f.feature_id: f.witness_path for f in unknown}
+>       assert witnesses["combined_eps"] == ["combined_eps", "vendor_b.eps", "UB"]
+E       AssertionError: assert ['combined_eps', 'UB'] == ['combined_ep..._b.eps', 'UB']
+E         
+E         At index 1 diff: 'UB' != 'vendor_b.eps'
+E         Right contains one more item: 'UB'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:634: AssertionError
+__________ test_review_p2_01_explicit_unreachable_binding_diagnostic ___________
+
+    def test_review_p2_01_explicit_unreachable_binding_diagnostic():
+        # Explicit binding to a real source that is unreachable from the
+        # feature: SOURCE_UNRESOLVED (the binding is wrong), even though the
+        # field also has no reachable source on this feature.
+        manifest = FeatureManifest(schema="asoffence.features/1", nodes=[
+            src("vendor_a.eps"), src("m.close"),
+            feat("eps_only", ["vendor_a.eps"]),
+            feat("with_close", ["m.close"]),
+        ])
+        b = Bundle(facts=[EA, FC], decisions=[dec()], manifest=manifest, lineage=[
+            row("eps_only", "EA", node="vendor_a.eps"),
+            row("eps_only", "FC", node="m.close", role="market_input"),
+            row("with_close", "FC", node="m.close", role="market_input"),
+        ])
+        res = core_audit(b).decisions[0]
+        assert res.status == "INDETERMINATE"
+        fc_findings = [f for f in res.findings
+                       if f.record_id == "FC" and f.feature_id == "eps_only"]
+>       assert [f.violation_class for f in fc_findings] == ["LINEAGE_SOURCE_UNRESOLVED"]
+E       AssertionError: assert ['LINEAGE_FIELD_UNRESOLVED'] == ['LINEAGE_SOURCE_UNRESOLVED']
+E         
+E         At index 0 diff: 'LINEAGE_FIELD_UNRESOLVED' != 'LINEAGE_SOURCE_UNRESOLVED'
+E         Use -v to get more diff
+
+tests/unit/test_fix_r2.py:655: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_p1_r2_01_source_node_feature_row_binds_to_itself
+FAILED tests/unit/test_fix_r2.py::test_review_p1_01_same_record_two_nodes_is_contradictory
+FAILED tests/unit/test_fix_r2.py::test_review_p1_01_cross_feature_conflict_also_demoted
+FAILED tests/unit/test_fix_r2.py::test_review_p1_02_source_node_endpoint_rejected
+FAILED tests/unit/test_fix_r2.py::test_review_p1_02_source_row_in_complete_bundle_rejected
+FAILED tests/unit/test_fix_r2.py::test_review_p1_03_unknown_availability_witness_keeps_bound_node
+FAILED tests/unit/test_fix_r2.py::test_review_p1_03_observed_missing_ingested_witness_keeps_bound_node
+FAILED tests/unit/test_fix_r2.py::test_review_p2_01_explicit_unreachable_binding_diagnostic

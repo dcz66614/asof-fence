@@ -1,0 +1,31 @@
+# AsOfFence Audit Report — run-483b542eb094
+
+- Schema: `asoffence.report/1`
+- Program version: 1.0.0
+- Generated at: 2026-12-10T00:56:30Z (UTC)
+- Overall status: **LEAK**
+
+## Summary
+
+- LEAK: 1
+- CLEAN: 0
+- INDETERMINATE: 0
+- REPLAY_ONLY: 0
+
+## Input hashes (SHA-256)
+
+- `preset:AF-D`: `1e96dc8b87a9ab60cb26236ee6b18c9432b8451412a8e2c64b81702dd136ca9b`
+
+## Decisions
+
+### D-AAPL-2025-02-13 — LEAK
+
+- Visible records at cutoff: 2
+- **LATE_REVISION** record `F-AAPL-Q4-2024` feature `eps_ttm` — revision visible only after the decision time
+  - Witness: `eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+- **LATE_REVISION** record `F-AAPL-Q4-2024` feature `pe_ttm` — revision visible only after the decision time
+  - Witness: `pe_ttm → eps_ttm → fundamentals.eps → F-AAPL-Q4-2024`
+
+## Limitations
+
+Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.

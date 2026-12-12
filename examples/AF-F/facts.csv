@@ -1,0 +1,3 @@
+record_id,asset_id,field,value,event_time,period_start,period_end,available_at,ingested_at,availability_basis,source_id,revision_id,supersedes_id,unit,currency
+F-AAPL-CLOSE-AF,AAPL,close,150.0,2025-02-13T11:00:00Z,,,2025-02-13T10:00:00Z,2025-02-13T10:01:00Z,EXACT,synthetic-sec,1,,,
+F-AAPL-Q4-2024,AAPL,eps,1.2,2024-12-31T00:00:00Z,,,2025-02-13T10:00:00Z,2025-02-13T10:01:00Z,EXACT,synthetic-sec,1,,,

@@ -1,0 +1,119 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__________________ test_review12_p1_01_list_subclass_rejected __________________
+
+    def test_review12_p1_01_list_subclass_rejected():
+        import pytest
+    
+>       from asoffence.core.presets import build_preset
+E       ModuleNotFoundError: No module named 'asoffence.core.presets'
+
+tests/unit/test_fix_r2.py:2002: ModuleNotFoundError
+________________ test_review12_p2_01_report_consumer_reconciles ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-22/test_review12_p2_01_report_con0')
+
+    def test_review12_p2_01_report_consumer_reconciles(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+>       from asoffence.core.presets import build_preset
+E       ModuleNotFoundError: No module named 'asoffence.core.presets'
+
+tests/unit/test_fix_r2.py:2023: ModuleNotFoundError
+________________ test_review12_p2_02_universe_iterator_rejected ________________
+
+    def test_review12_p2_02_universe_iterator_rejected():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["nodes"][1].update(scope="cross_asset", universe_id="U")
+        b = Bundle(**raw)
+        z = b.model_copy(update={"universe_members": {"U": iter(["AAPL"])}})
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:2047: Failed
+_______________ test_review12_p2_03_markdown_unicode_separators ________________
+
+    def test_review12_p2_03_markdown_unicode_separators():
+        from asoffence.io.report_writer import build_report, report_to_markdown
+    
+        raw = _raw_bundle_dict("2025-02-13T21:00:00Z")
+        did = "D
+    ### D2 — CLEAN
+    "
+        raw["decisions"][0]["decision_id"] = did
+        raw["lineage"][0]["decision_id"] = did
+>       md = report_to_markdown(build_report(core_audit(Bundle(**raw)), {}, {}))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+        headings = [ln for ln in md.splitlines() if ln.startswith("### ")]
+        assert len(headings) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len(['### D', '### D2 — CLEAN'])
+
+tests/unit/test_fix_r2.py:2063: AssertionError
+_________________ test_review12_p3_01_nested_report_structure __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-22/test_review12_p3_01_nested_rep0')
+
+    def test_review12_p3_01_nested_report_structure(tmp_path):
+        import json
+    
+        from asoffence.cli import main
+>       from asoffence.core.presets import build_preset
+E       ModuleNotFoundError: No module named 'asoffence.core.presets'
+
+tests/unit/test_fix_r2.py:2077: ModuleNotFoundError
+________________ test_review12_p3_02_csv_bad_header_input_error ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-22/test_review12_p3_02_csv_bad_he0')
+
+    def test_review12_p3_02_csv_bad_header_input_error(tmp_path):
+        from asoffence.cli import main
+    
+        q = tmp_path / "header.csv"
+        q.write_text('"unfinished', encoding="utf-8")
+>       code = main([
+            "validate",
+            "--facts", str(q),
+            "--decisions", "examples/AF-F/decisions.csv",
+            "--features", "examples/AF-F/features.json",
+        ])
+
+tests/unit/test_fix_r2.py:2096: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/cli.py:218: in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+src/asoffence/cli.py:74: in cmd_validate
+    bundle = load_bundle(
+src/asoffence/io/loaders.py:36: in load_bundle
+    facts = read_facts_csv(facts_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/io/csv_reader.py:58: in read_facts_csv
+    for row in _read_csv_rows(path):
+               ^^^^^^^^^^^^^^^^^^^^
+src/asoffence/io/csv_reader.py:20: in _read_csv_rows
+    if reader.fieldnames is None:
+       ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <csv.DictReader object at 0x7f9d225922d0>
+
+    @property
+    def fieldnames(self):
+        if self._fieldnames is None:
+            try:
+>               self._fieldnames = next(self.reader)
+                                   ^^^^^^^^^^^^^^^^^
+E               _csv.Error: unexpected end of data
+
+/usr/lib/python3.12/csv.py:102: Error
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review12_p1_01_list_subclass_rejected
+FAILED tests/unit/test_fix_r2.py::test_review12_p2_01_report_consumer_reconciles
+FAILED tests/unit/test_fix_r2.py::test_review12_p2_02_universe_iterator_rejected
+FAILED tests/unit/test_fix_r2.py::test_review12_p2_03_markdown_unicode_separators
+FAILED tests/unit/test_fix_r2.py::test_review12_p3_01_nested_report_structure
+FAILED tests/unit/test_fix_r2.py::test_review12_p3_02_csv_bad_header_input_error

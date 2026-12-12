@@ -1,0 +1,236 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+__________ test_review7_p1_01_in_place_mutation_revalidated_at_audit ___________
+
+    def test_review7_p1_01_in_place_mutation_revalidated_at_audit():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["nodes"].append({"feature_id": "b.price", "kind": "source"})
+        b = Bundle(**raw)
+        b.manifest.nodes[0].parents.append("b.price")  # in-place, unvalidated
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1424: Failed
+____________ test_review7_p1_02_failed_assignment_state_revalidated ____________
+
+    def test_review7_p1_02_failed_assignment_state_revalidated():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["agent_accesses"] = [{
+            "decision_id": "D1", "agent_id": "a", "tool_name": "t",
+            "source_id": "synthetic",
+            "requested_at": "2025-02-13T19:00:00Z",
+            "returned_at": "2025-02-13T19:00:00Z",
+            "record_ids": ["EA"],
+        }]
+        b = Bundle(**raw)
+        with pytest.raises(ValueError):
+            b.agent_accesses[0].requested_at = "2025-02-13T21:00:00Z"
+        # Pydantic retains the rejected value; the audit boundary must
+        # revalidate instead of auditing the impossible chronology CLEAN.
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1444: Failed
+______________ test_review7_p1_03_long_supersession_chain_audits _______________
+
+    def test_review7_p1_03_long_supersession_chain_audits():
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        n = 1100
+        raw["facts"] = [
+            dict(raw["facts"][0], record_id=str(i),
+                 supersedes_id=str(i + 1) if i < n - 1 else None,
+                 available_at="2025-02-13T21:00:00Z" if i < 2
+                 else "2025-02-13T19:00:00Z")
+            for i in range(n)
+        ]
+        raw["lineage"][0]["source_record_id"] = "0"
+>       result = core_audit(Bundle(**raw))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fix_r2.py:1459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/asoffence/core/replay.py:67: in audit_bundle
+    validation = validate_bundle(bundle)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+src/asoffence/core/validate.py:98: in validate_bundle
+    if state.get(rid) != 2 and visit(rid):
+                               ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+src/asoffence/core/validate.py:93: in visit
+    found = visit(nxt)
+            ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rid = '964'
+
+    def visit(rid: str) -> bool:
+        """True when a cycle is reachable from rid."""
+        state[rid] = 1
+        nxt = supersedes_of.get(rid)
+        found = False
+        if nxt is not None:
+            if state.get(nxt) == 1:
+                found = True
+            elif state.get(nxt) != 2 and nxt in supersedes_of:
+>               found = visit(nxt)
+                        ^^^^^^^^^^
+E               RecursionError: maximum recursion depth exceeded
+
+src/asoffence/core/validate.py:93: RecursionError
+!!! Recursion error detected, but the origin of the recursion could not be located.
+  Displaying first and last 10 stack frames out of 968.
+  Pass `--full-trace` to see all frames.
+_______________ test_review7_p1_04_oracle_rejects_duplicate_ids ________________
+
+    def test_review7_p1_04_oracle_rejects_duplicate_ids():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T21:00:00Z")
+        raw["facts"].append(_raw_bundle_dict("2025-02-13T19:00:00Z")["facts"][0])
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1469: Failed
+________________ test_review7_p1_05_oracle_rejects_bad_manifest ________________
+
+    def test_review7_p1_05_oracle_rejects_bad_manifest():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["nodes"][1]["parents"].append("missing")
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1486: Failed
+_________ test_review7_p1_06_oracle_rejects_incomplete_agent_evidence __________
+
+    def test_review7_p1_06_oracle_rejects_incomplete_agent_evidence():
+        import pytest
+    
+        def with_access(**overrides):
+            raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+            acc = {
+                "decision_id": "D1", "agent_id": "a", "tool_name": "t",
+                "source_id": "synthetic",
+                "requested_at": "2025-02-13T19:00:00Z",
+                "returned_at": "2025-02-13T19:00:00Z",
+                "record_ids": ["EA"],
+            }
+            acc.update(overrides)
+            raw["agent_accesses"] = [acc]
+            return raw
+    
+        for raw in (with_access(requested_at=None),
+                    with_access(returned_at=None),
+                    with_access(record_ids=["absent"])):
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1525: Failed
+______________ test_review7_p2_01_oracle_rejects_impossible_dates ______________
+
+    def test_review7_p2_01_oracle_rejects_impossible_dates():
+        import pytest
+    
+        for key, value in (("period_start", "2025-02-29"),
+                           ("period_end", "2025-13-01")):
+            raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+            raw["facts"][0][key] = value
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1536: Failed
+_______________ test_review7_p2_02_exact_real_values_not_rounded _______________
+
+    def test_review7_p2_02_exact_real_values_not_rounded():
+        import pytest
+        from fractions import Fraction
+    
+        f = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z")).facts[0]
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1545: Failed
+_________ test_review7_p2_03_oracle_offset_ranges_and_eager_timestamps _________
+
+    def test_review7_p2_03_oracle_offset_ranges_and_eager_timestamps():
+        import pytest
+    
+        for ts_value in ("2025-02-13T19:00:00+00:60",
+                         "2025-02-13T19:00:00+01:99"):
+            raw = _raw_bundle_dict(ts_value)
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1557: Failed
+_______________ test_review7_p2_04_oracle_rejects_invalid_enums ________________
+
+    def test_review7_p2_04_oracle_rejects_invalid_enums():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["ingested_at"] = "2025-02-13T21:00:00Z"
+        raw["decisions"][0]["visibility_mode"] = "OBSERVED "
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1573: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review7_p1_01_in_place_mutation_revalidated_at_audit
+FAILED tests/unit/test_fix_r2.py::test_review7_p1_02_failed_assignment_state_revalidated
+FAILED tests/unit/test_fix_r2.py::test_review7_p1_03_long_supersession_chain_audits
+FAILED tests/unit/test_fix_r2.py::test_review7_p1_04_oracle_rejects_duplicate_ids
+FAILED tests/unit/test_fix_r2.py::test_review7_p1_05_oracle_rejects_bad_manifest
+FAILED tests/unit/test_fix_r2.py::test_review7_p1_06_oracle_rejects_incomplete_agent_evidence
+FAILED tests/unit/test_fix_r2.py::test_review7_p2_01_oracle_rejects_impossible_dates
+FAILED tests/unit/test_fix_r2.py::test_review7_p2_02_exact_real_values_not_rounded
+FAILED tests/unit/test_fix_r2.py::test_review7_p2_03_oracle_offset_ranges_and_eager_timestamps
+FAILED tests/unit/test_fix_r2.py::test_review7_p2_04_oracle_rejects_invalid_enums

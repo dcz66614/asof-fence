@@ -1,0 +1,53 @@
+{
+  "config": {
+    "cutoff_policy": "strict_before",
+    "mode": "PUBLIC",
+    "program_version": "1.0.0"
+  },
+  "decisions": [
+    {
+      "decision_id": "D-AAPL-2025-02-13",
+      "reasons": [],
+      "status": "LEAK",
+      "violations": [
+        {
+          "detail": "event_time is after the decision time",
+          "feature_id": "pe_ttm",
+          "record_id": "F-AAPL-CLOSE-AF",
+          "violation_class": "FUTURE_EVENT",
+          "witness_path": [
+            "pe_ttm",
+            "market.close",
+            "F-AAPL-CLOSE-AF"
+          ]
+        }
+      ],
+      "visible_record_count": 2
+    }
+  ],
+  "features": [
+    {
+      "classes": [
+        "FUTURE_EVENT"
+      ],
+      "feature_id": "pe_ttm",
+      "violations": 1
+    }
+  ],
+  "generated_at": "2026-12-10T00:56:28Z",
+  "input_hashes": {
+    "preset:AF-B": "6496222a5ca419be01577f6ee3b99ed7cbd6a8ee53b0b00d3ca3a5e940190cd3"
+  },
+  "limitations": "Limitations: this report audits only the declared feature DAG and the actual lineage supplied. It cannot detect hidden dependencies, undeclared code paths, or model-internal pre-training memory. A CLEAN verdict means every audited actual dependency was verified against its available_at / ingested_at at the decision time; REPLAY_ONLY means no actual lineage was supplied and nothing about the real strategy is proven. PROXY timestamps are flagged, never silently trusted. UNKNOWN availability never becomes CLEAN.",
+  "program_version": "1.0.0",
+  "run_id": "run-e6541356271c",
+  "schema": "asoffence.report/1",
+  "status": "LEAK",
+  "summary": {
+    "CLEAN": 0,
+    "INDETERMINATE": 0,
+    "LEAK": 1,
+    "REPLAY_ONLY": 0
+  },
+  "validation_warnings": []
+}

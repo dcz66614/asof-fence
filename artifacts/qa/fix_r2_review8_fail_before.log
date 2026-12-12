@@ -1,0 +1,130 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_____________ test_review8_p1_01_retained_schedule_state_rejected ______________
+
+    def test_review8_p1_01_retained_schedule_state_rejected():
+        import pytest
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.facts[0].event_time_kind = "PREANNOUNCED_SCHEDULE"
+        with pytest.raises(ValueError):
+            b.facts[0].event_time = None  # retained by Pydantic
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1605: Failed
+_______________ test_review8_p1_02_universe_mapping_revalidated ________________
+
+    def test_review8_p1_02_universe_mapping_revalidated():
+        import pytest
+    
+        b = Bundle(**_raw_bundle_dict("2025-02-13T19:00:00Z"))
+        b.universe_members["U"] = "XAAPL"  # string, not list of members
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1614: Failed
+_______________ test_review8_p1_03_subclass_instances_normalized _______________
+
+    def test_review8_p1_03_subclass_instances_normalized():
+        from asoffence.core.models import Decision
+    
+        class RelaxedDecision(Decision):
+            visibility_mode: str  # type: ignore[assignment]
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["ingested_at"] = "2025-02-13T21:00:00Z"
+        raw["decisions"][0]["visibility_mode"] = "OBSERVED"
+        b = Bundle(**raw)
+        b.decisions = [RelaxedDecision(**raw["decisions"][0])]
+>       assert core_audit(b).decisions[0].status == "LEAK"
+E       AssertionError: assert 'CLEAN' == 'LEAK'
+E         
+E         - LEAK
+E         + CLEAN
+
+tests/unit/test_fix_r2.py:1637: AssertionError
+__________________ test_review8_p1_04_oracle_required_fields ___________________
+
+    def test_review8_p1_04_oracle_required_fields():
+        import pytest
+    
+        def mutated(path):
+            raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+            target = raw
+            for key in path[:-1]:
+                target = target[key]
+            del target[path[-1]]
+            return raw
+    
+        for path in (
+            ("lineage", 0, "dependency_role"),
+            ("facts", 0, "source_id"),
+            ("facts", 0, "revision_id"),
+            ("facts", 0, "value"),
+            ("facts", 0, "availability_basis"),
+        ):
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1658: Failed
+__________________ test_review8_p1_05_oracle_scope_validated ___________________
+
+    def test_review8_p1_05_oracle_scope_validated():
+        import pytest
+    
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["asset_id"] = "MSFT"
+        raw["manifest"]["nodes"][1]["scope"] = "typo"
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1688: Failed
+________________ test_review8_p2_01_oracle_schema_completeness _________________
+
+    def test_review8_p2_01_oracle_schema_completeness():
+        import pytest
+    
+        cases = []
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["value"] = None
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["event_time_kind"] = None
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        del raw["manifest"]["nodes"][1]["op"]
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["schema"] = "asoffence.features/2"
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["manifest"]["nodes"][1]["window"] = "3"
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["availability_basis"] = "UNKNOWN"
+        cases.append(raw)  # UNKNOWN carrying available_at
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["universe_members"] = None
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["agent_accesses"] = {}
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["facts"][0]["surprise"] = 1
+        cases.append(raw)
+        raw = _raw_bundle_dict("2025-02-13T19:00:00Z")
+        raw["decisions"][0]["visibility_mode"] = None
+        cases.append(raw)
+        for raw in cases:
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_fix_r2.py:1732: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_fix_r2.py::test_review8_p1_01_retained_schedule_state_rejected
+FAILED tests/unit/test_fix_r2.py::test_review8_p1_02_universe_mapping_revalidated
+FAILED tests/unit/test_fix_r2.py::test_review8_p1_03_subclass_instances_normalized
+FAILED tests/unit/test_fix_r2.py::test_review8_p1_04_oracle_required_fields
+FAILED tests/unit/test_fix_r2.py::test_review8_p1_05_oracle_scope_validated
+FAILED tests/unit/test_fix_r2.py::test_review8_p2_01_oracle_schema_completeness

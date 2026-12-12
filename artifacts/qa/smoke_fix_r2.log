@@ -1,0 +1,3 @@
+streamlit smoke: verified browser.gatherUsageStats = false
+streamlit smoke: HTTP 200 in 1.5s, 7863 bytes
+streamlit smoke: PASS (shell serves, localhost-only)

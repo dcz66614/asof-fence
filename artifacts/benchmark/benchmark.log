@@ -1,0 +1,7 @@
+workload: 100000 facts, 2000 decisions, 100 nodes, 500000 edges
+build: 7.548s
+audit: 6.652s (target <= 10s: True)
+total incl. workload build: 14.200s
+peak RSS: 1018.3 MB
+summary: {'LEAK': 1850, 'CLEAN': 0, 'INDETERMINATE': 150, 'REPLAY_ONLY': 0}
+platform: Linux-7.0.0-56-generic-x86_64-with-glibc2.39
